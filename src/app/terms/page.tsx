@@ -214,6 +214,21 @@ export default function TermsPage() {
           ),
         },
         {
+          heading: 'No duty regarding an inspector’s clients',
+          body: (
+            <p>
+              Repair Bee has no relationship with, and owes no duty of care or other obligation to, an
+              inspector&apos;s client. We are not a party to the inspection engagement or to any agreement between
+              an inspector and their client, we have no ability to verify whether a client&apos;s consent was
+              actually obtained before information was shared through Repair Bee, and we have no obligation to
+              investigate, audit, or confirm it. As described in &quot;Indemnification&quot; below, an inspector
+              agrees to indemnify and hold Repair Bee harmless from any claim — brought by the client, the
+              inspector, or anyone else — arising from information the inspector shared through Repair Bee without
+              the consent these Terms require.
+            </p>
+          ),
+        },
+        {
           heading: 'Prohibited conduct',
           body: (
             <ul className="list-disc space-y-1 pl-5">
@@ -327,9 +342,11 @@ export default function TermsPage() {
             <p>
               To the fullest extent permitted by law, Repair Bee is not liable for any
               indirect, incidental, special, consequential, or punitive damages, or for any damages related to
-              repair work performed (or not performed) by a pro, arising from your use of the service. Our total
-              liability for any claim relating to Repair Bee is limited to the greater of $100 or the amount you
-              paid us in the 12 months before the claim arose.
+              repair work performed (or not performed) by a pro, or to a document, report, or personal information
+              shared, uploaded, or disclosed by another user (including an inspector, pro, or customer) through the
+              service, arising from your use of the service. Our total liability for any claim relating to Repair
+              Bee is limited to the greater of $100 or the amount you paid us in the 12 months before the claim
+              arose.
             </p>
           ),
         },
@@ -337,10 +354,15 @@ export default function TermsPage() {
           heading: 'Indemnification',
           body: (
             <p>
-              You agree to indemnify and hold Repair Bee harmless from claims, damages, and expenses (including
-              reasonable attorneys&apos; fees) arising from your use of the service, your content, your violation of
-              these Terms, your misuse of another user&apos;s personal information, or any repair work, agreement,
-              or dispute between you and another user.
+              You agree to indemnify and hold Repair Bee (and our officers, employees, and agents) harmless from
+              any claim, demand, damage, liability, or expense (including reasonable attorneys&apos; fees), brought
+              by anyone — including another user, a user&apos;s client or customer, or any other third party —
+              arising from or relating to: your use of the service; your content; your violation of these Terms;
+              your sharing, uploading, or disclosure of another person&apos;s personal, confidential, or
+              proprietary information (including a client&apos;s inspection report or other information shared
+              without the consent these Terms require) whether or not that person is a Repair Bee user; or any
+              repair work, agreement, or dispute between you and another user. This obligation survives if your
+              account or these Terms end.
             </p>
           ),
         },
