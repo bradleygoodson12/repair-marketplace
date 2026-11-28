@@ -806,6 +806,31 @@ export async function sendNewProPendingEmail(params: { to: string; businessName:
   );
 }
 
+export async function sendPreferredContractorInviteEmail(params: {
+  to: string;
+  contractorName: string;
+  recommenderName: string;
+  recommenderType: 'inspector' | 'customer';
+}) {
+  const url = `${origin()}/pro/signup`;
+  const context =
+    params.recommenderType === 'inspector'
+      ? 'a home inspector they work with'
+      : 'a homeowner or agent they worked with';
+  await sendEmail(
+    params.to,
+    `${params.recommenderName} recommended you join Repair Bee`,
+    layout(
+      "You've been recommended",
+      `<p style="margin:0 0 8px;">Hi ${params.contractorName},</p>
+       <p style="margin:0 0 8px;"><strong>${params.recommenderName}</strong> — ${context} — recommended you join Repair Bee, a marketplace that matches local homeowners with repair pros.</p>
+       <p style="margin:0;">Browse real leads for free, and pay only when you send a quote. No commissions, ever.</p>`,
+      url,
+      'Sign up as a pro',
+    ),
+  );
+}
+
 export async function sendBookingCancelledEmail(params: {
   to: string;
   requestTitle: string;

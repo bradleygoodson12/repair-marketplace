@@ -16,7 +16,10 @@ const CONVERTED_STATUSES: RequestStatus[] = ['BOOKED', 'IN_PROGRESS', 'COMPLETED
 const PUBLIC_SITE_URL = 'https://www.repairbee.io';
 
 export default async function AdminInspectorsPage() {
-  const inspectors = await prisma.inspectorPartner.findMany({ orderBy: { createdAt: 'desc' } });
+  const inspectors = await prisma.inspectorPartner.findMany({
+    include: { user: { select: { email: true } } },
+    orderBy: { createdAt: 'desc' },
+  });
 
   const stats = await Promise.all(
     inspectors.map(async (inspector) => {
@@ -69,6 +72,9 @@ export default async function AdminInspectorsPage() {
                           Inactive
                         </span>
                       )}
+                      <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800">
+                        {inspector.user ? 'Self-serve' : 'Admin-created'}
+                      </span>
                     </div>
                     <p className="text-sm text-gray-500">
                       {inspector.contactName && <>{inspector.contactName} · </>}

@@ -51,6 +51,7 @@ export default async function HomePage() {
   // send them straight to their own dashboard instead of showing it.
   const session = await getServerSession(authOptions);
   if (session?.user?.role === 'PRO') redirect('/dashboard/pro');
+  if (session?.user?.role === 'INSPECTOR') redirect('/dashboard/inspector');
 
   const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } });
 

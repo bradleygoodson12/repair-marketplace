@@ -16,7 +16,7 @@ function SignupForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'CUSTOMER' | 'PRO'>('CUSTOMER');
+  const [role, setRole] = useState<'CUSTOMER' | 'PRO' | 'INSPECTOR'>('CUSTOMER');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [registered, setRegistered] = useState(false);
@@ -71,9 +71,10 @@ function SignupForm() {
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">I am a</label>
-              <Select value={role} onChange={(e) => setRole(e.target.value as 'CUSTOMER' | 'PRO')}>
+              <Select value={role} onChange={(e) => setRole(e.target.value as 'CUSTOMER' | 'PRO' | 'INSPECTOR')}>
                 <option value="CUSTOMER">Customer looking for a repair</option>
                 <option value="PRO">Repair pro offering services</option>
+                <option value="INSPECTOR">Home inspector or inspection company</option>
               </Select>
             </div>
             <div>

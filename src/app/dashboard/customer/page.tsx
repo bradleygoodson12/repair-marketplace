@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 
 import { AccountProfileForm } from '@/components/account-profile-form';
+import { PreferredContractorsCard } from '@/components/preferred-contractors-card';
 import { Button } from '@/components/ui/button';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
@@ -13,9 +14,11 @@ export default async function CustomerDashboardPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect('/login');
   if (session.user.role === 'ADMIN') redirect('/admin');
-  if (session.user.role !== 'CUSTOMER') redirect('/dashboard/pro');
+  if (session.user.role === 'PRO') redirect('/dashboard/pro');
+  if (session.user.role === 'INSPECTOR') redirect('/dashboard/inspector');
+  if (session.user.role !== 'CUSTOMER') redirect('/login');
 
-  const [user, requests, unreadNotifications] = await Promise.all([
+  const [user, requests, unreadNotifications, preferredContractors, categories] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: session.user.id } }),
     prisma.serviceRequest.findMany({
       where: { customerId: session.user.id },
@@ -23,6 +26,12 @@ export default async function CustomerDashboardPage() {
       orderBy: { createdAt: 'desc' },
     }),
     prisma.notification.count({ where: { userId: session.user.id, read: false } }),
+    prisma.preferredContractor.findMany({
+      where: { submittedByUserId: session.user.id },
+      include: { category: true },
+      orderBy: { invitedAt: 'desc' },
+    }),
+    prisma.category.findMany({ orderBy: { name: 'asc' } }),
   ]);
 
   // One card per property/job address rather than one per individual repair
@@ -64,6 +73,10 @@ export default async function CustomerDashboardPage() {
 
       <div className="mb-4">
         <AccountProfileForm email={user.email} initialImage={user.image} initialPhone={user.phone} />
+      </div>
+
+      <div className="mb-6">
+        <PreferredContractorsCard contractors={preferredContractors} categories={categories} />
       </div>
 
       {requests.length === 0 ? (

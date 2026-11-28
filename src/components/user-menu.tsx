@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { signOut } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 
+import { dashboardHrefFor } from '@/components/navbar';
+
 interface UserMenuProps {
   name: string;
   role: string;
@@ -22,7 +24,7 @@ export function UserMenu({ name, role }: UserMenuProps) {
   }, []);
 
   const firstName = name.split(' ')[0] || name;
-  const dashboardHref = role === 'ADMIN' ? '/admin' : role === 'PRO' ? '/dashboard/pro' : '/dashboard/customer';
+  const dashboardHref = dashboardHrefFor(role);
   const dashboardLabel = role === 'ADMIN' ? 'Admin' : 'Dashboard';
 
   return (

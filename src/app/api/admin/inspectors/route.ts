@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { getAdminSession } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
+import { slugify, uniqueSlug } from '@/lib/slug';
 
 const schema = z.object({
   companyName: z.string().trim().min(1),
@@ -10,13 +11,6 @@ const schema = z.object({
   contactEmail: z.string().trim().email().optional().or(z.literal('')),
   contactPhone: z.string().trim().optional(),
 });
-
-function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 export async function POST(req: Request) {
   const session = await getAdminSession();
@@ -26,13 +20,9 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const { companyName, contactName, contactEmail, contactPhone } = parsed.data;
 
-  const base = slugify(companyName) || 'inspector';
-  let slug = base;
-  // Low-volume, admin-only creation — a short loop to dodge a collision is
-  // simpler than reserving slugs up front.
-  for (let suffix = 2; await prisma.inspectorPartner.findUnique({ where: { slug } }); suffix++) {
-    slug = `${base}-${suffix}`;
-  }
+  const slug = await uniqueSlug(slugify(companyName), (s) =>
+    prisma.inspectorPartner.findUnique({ where: { slug: s } }).then((r) => !!r),
+  );
 
   const inspector = await prisma.inspectorPartner.create({
     data: {

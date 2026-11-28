@@ -1,0 +1,66 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+
+export function InspectorProfileForm({
+  initialCompanyName = '',
+  initialContactName = '',
+  initialContactPhone = '',
+}: {
+  initialCompanyName?: string;
+  initialContactName?: string;
+  initialContactPhone?: string;
+}) {
+  const router = useRouter();
+  const [companyName, setCompanyName] = useState(initialCompanyName);
+  const [contactName, setContactName] = useState(initialContactName);
+  const [contactPhone, setContactPhone] = useState(initialContactPhone);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    const res = await fetch('/api/inspector-profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ companyName, contactName, contactPhone }),
+    });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setLoading(false);
+      setError(typeof data.error === 'string' ? data.error : 'Could not save your profile.');
+      return;
+    }
+
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Company name</label>
+        <Input required value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
+      </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Contact name (optional)</label>
+        <Input value={contactName} onChange={(e) => setContactName(e.target.value)} />
+      </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Phone (optional)</label>
+        <Input type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+      </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      <Button type="submit" disabled={loading || !companyName.trim()}>
+        {loading ? 'Saving…' : 'Save and continue'}
+      </Button>
+    </form>
+  );
+}

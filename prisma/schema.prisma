@@ -17,6 +17,7 @@ enum Role {
   CUSTOMER
   PRO
   ADMIN
+  INSPECTOR
 }
 
 enum RequestStatus {
@@ -100,6 +101,11 @@ model User {
   reportsReceived Report[]       @relation("ReportsReceived")
   notifications   Notification[]
   authTokens      AuthToken[]
+  // Set only for role INSPECTOR — the inspector's own referral/profile
+  // record (see InspectorPartner). Admin-created inspector partners from
+  // before self-serve signup existed may have no linked user at all.
+  inspectorPartner     InspectorPartner?
+  preferredContractors PreferredContractor[]
 
   @@index([email])
 }
@@ -234,6 +240,10 @@ model ProProfile {
   // separate from the one storefront photoUrl above. A real table (not a
   // plain string array) so each photo can carry its own caption.
   portfolioPhotos     PortfolioPhoto[]
+  // Every PreferredContractor row (possibly from several different
+  // submitters) that was recommending this email address before this
+  // profile existed — see PreferredContractor.joinedProProfileId.
+  preferredContractorRecommendations PreferredContractor[]
 
   @@index([serviceZip])
   @@index([serviceCity, serviceState])
@@ -319,6 +329,7 @@ model Category {
   suggestedForLineItems RepairLineItem[] @relation("SuggestedFor")
   chosenForLineItems    RepairLineItem[] @relation("ChosenFor")
   waitlistEntries       CategoryWaitlistEntry[]
+  preferredContractors  PreferredContractor[]
 }
 
 model ProProfileCategory {
@@ -644,10 +655,51 @@ model InspectorPartner {
   // Lets a referral link be switched off (e.g. a pilot ends) without losing
   // the historical attribution on requests it already generated.
   active       Boolean  @default(true)
+  // Set when this inspector has a real login (self-serve signup via
+  // /inspector/signup, role INSPECTOR) — null for admin-created partners
+  // from before self-serve signup existed, which never get a dashboard of
+  // their own.
+  userId       String?  @unique
   createdAt    DateTime @default(now())
 
-  repairDocuments RepairDocument[]
-  serviceRequests ServiceRequest[]
+  user                 User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repairDocuments      RepairDocument[]
+  serviceRequests      ServiceRequest[]
+  preferredContractors PreferredContractor[]
+}
+
+enum PreferredContractorStatus {
+  INVITED
+  JOINED
+}
+
+// A contractor an inspector or a customer/agent already works with and
+// wants onto Repair Bee — submitted from either /dashboard/inspector or
+// /dashboard/customer (exactly one of submittedByUserId/submittedByInspectorId
+// is set, matching who submitted it). Fires an invite email on creation; if
+// that email later creates a ProProfile, this row is marked JOINED and
+// linked to it, so the submitter can see which recommendations converted.
+model PreferredContractor {
+  id                 String                    @id @default(cuid())
+  submittedByUserId      String?
+  submittedByInspectorId String?
+  contractorName     String
+  contractorEmail    String
+  contractorPhone    String?
+  categoryId         String?
+  status             PreferredContractorStatus @default(INVITED)
+  joinedProProfileId String?
+  invitedAt          DateTime                  @default(now())
+  joinedAt           DateTime?
+
+  submittedByUser      User?             @relation(fields: [submittedByUserId], references: [id], onDelete: Cascade)
+  submittedByInspector InspectorPartner? @relation(fields: [submittedByInspectorId], references: [id], onDelete: Cascade)
+  category             Category?         @relation(fields: [categoryId], references: [id])
+  joinedProProfile     ProProfile?       @relation(fields: [joinedProProfileId], references: [id])
+
+  @@index([submittedByUserId])
+  @@index([submittedByInspectorId])
+  @@index([contractorEmail])
 }
 
 model RepairLineItem {

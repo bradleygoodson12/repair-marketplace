@@ -154,6 +154,18 @@ export async function POST(req: Request) {
   }
 
   if (!existingProfile) {
+    // Anyone who recommended this email as a preferred contractor before
+    // this profile existed (an inspector or a customer/agent) gets their
+    // recommendation marked as converted.
+    if (session.user.email) {
+      after(() =>
+        prisma.preferredContractor.updateMany({
+          where: { contractorEmail: session.user.email!.toLowerCase(), status: 'INVITED' },
+          data: { status: 'JOINED', joinedProProfileId: profile.id, joinedAt: new Date() },
+        }),
+      );
+    }
+
     after(async () => {
       const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true, email: true } });
       await Promise.all(

@@ -12,18 +12,27 @@ const navLinks = [
   { href: '/categories', label: 'Browse services' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/pro/signup', label: 'Become a pro' },
+  { href: '/inspector/signup', label: 'For inspectors' },
 ];
+
+export function dashboardHrefFor(role: string): string {
+  if (role === 'ADMIN') return '/admin';
+  if (role === 'PRO') return '/dashboard/pro';
+  if (role === 'INSPECTOR') return '/dashboard/inspector';
+  return '/dashboard/customer';
+}
 
 export function Navbar() {
   const { data: session } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // For a logged-in customer/agent, "How it works" and "Become a pro" move
-  // into their name dropdown instead of sitting in the main nav — pros and
-  // logged-out visitors still see the full list up top.
+  // For a logged-in customer/agent, the marketing links for the other
+  // account types move into their name dropdown instead of sitting in the
+  // main nav — pros, inspectors, and logged-out visitors still see the
+  // full list up top.
   const topNavLinks =
     session?.user.role === 'CUSTOMER'
-      ? navLinks.filter((l) => l.href !== '/how-it-works' && l.href !== '/pro/signup')
+      ? navLinks.filter((l) => l.href !== '/how-it-works' && l.href !== '/pro/signup' && l.href !== '/inspector/signup')
       : navLinks;
 
   return (
@@ -95,7 +104,7 @@ export function Navbar() {
             {session ? (
               <>
                 <Link
-                  href={session.user.role === 'ADMIN' ? '/admin' : session.user.role === 'PRO' ? '/dashboard/pro' : '/dashboard/customer'}
+                  href={dashboardHrefFor(session.user.role)}
                   onClick={() => setMenuOpen(false)}
                   className="rounded-lg px-2 py-2 text-sm font-medium text-gray-300 hover:bg-gray-900 hover:text-white"
                 >
