@@ -16,9 +16,11 @@ export function InspectorProfileForm({
   initialContactPhone?: string;
 }) {
   const router = useRouter();
+  const isFirstTimeSetup = !initialCompanyName;
   const [companyName, setCompanyName] = useState(initialCompanyName);
   const [contactName, setContactName] = useState(initialContactName);
   const [contactPhone, setContactPhone] = useState(initialContactPhone);
+  const [clientConsentAcknowledged, setClientConsentAcknowledged] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -30,7 +32,7 @@ export function InspectorProfileForm({
     const res = await fetch('/api/inspector-profile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ companyName, contactName, contactPhone }),
+      body: JSON.stringify({ companyName, contactName, contactPhone, clientConsentAcknowledged }),
     });
 
     if (!res.ok) {
@@ -57,8 +59,30 @@ export function InspectorProfileForm({
         <label className="mb-1 block text-sm font-medium text-gray-700">Phone (optional)</label>
         <Input type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
       </div>
+      {isFirstTimeSetup && (
+        <label className="flex items-start gap-2 text-sm text-gray-700">
+          <input
+            type="checkbox"
+            required
+            checked={clientConsentAcknowledged}
+            onChange={(e) => setClientConsentAcknowledged(e.target.checked)}
+            className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-gray-300"
+          />
+          <span>
+            I&apos;ll only share a client&apos;s inspection report or personal information through Repair Bee with
+            that client&apos;s explicit consent, as required by Repair Bee&apos;s{' '}
+            <a href="/terms" target="_blank" className="text-brand-700 underline">
+              Terms of Service
+            </a>
+            .
+          </span>
+        </label>
+      )}
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <Button type="submit" disabled={loading || !companyName.trim()}>
+      <Button
+        type="submit"
+        disabled={loading || !companyName.trim() || (isFirstTimeSetup && !clientConsentAcknowledged)}
+      >
         {loading ? 'Saving…' : 'Save and continue'}
       </Button>
     </form>

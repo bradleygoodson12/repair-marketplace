@@ -660,6 +660,12 @@ model InspectorPartner {
   // from before self-serve signup existed, which never get a dashboard of
   // their own.
   userId       String?  @unique
+  // Timestamp of the self-serve inspector's one-time acknowledgment, at
+  // profile creation, that they'll only share a client's inspection report
+  // or personal information through Repair Bee with that client's explicit
+  // consent (see Terms of Service). Null for admin-created partners, whose
+  // consent obligations are handled out-of-band when Repair Bee onboards them.
+  clientConsentAcknowledgedAt DateTime?
   createdAt    DateTime @default(now())
 
   user                 User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)

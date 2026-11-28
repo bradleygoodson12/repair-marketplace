@@ -25,6 +25,14 @@ export default function InspectorSignupLandingPage() {
               Sign up as an inspector
             </Button>
           </Link>
+          <p className="mx-auto mt-4 max-w-md text-xs text-gray-500">
+            By signing up, you agree to only share a client&apos;s information or inspection report through Repair
+            Bee with that client&apos;s explicit consent. See our{' '}
+            <Link href="/terms" className="underline hover:text-gray-300">
+              Terms of Service
+            </Link>
+            .
+          </p>
         </div>
       </section>
 

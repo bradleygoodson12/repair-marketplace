@@ -195,6 +195,25 @@ export default function TermsPage() {
           ),
         },
         {
+          heading: 'Inspector accounts and client information',
+          body: (
+            <p>
+              An inspector account is for a home inspector or inspection company using Repair Bee to refer their
+              own clients (buyers, sellers, or other parties to an inspection) and to recommend contractors. Any
+              information identifying or relating to an inspector&apos;s client — including an inspection report,
+              contact information, or any other personal or transaction information — may be shared, uploaded, or
+              otherwise submitted to Repair Bee, or caused to be submitted (for example, through a referral link or
+              QR code), only with that client&apos;s explicit, informed consent. The inspector is solely
+              responsible for obtaining and retaining proof of that consent, and for complying with any law,
+              licensing standard, or confidentiality obligation in the inspector&apos;s own client agreements that
+              governs how that information may be used or disclosed. Repair Bee relies on the inspector&apos;s
+              representation that this consent has been obtained and isn&apos;t responsible for information shared
+              without it. Sharing a client&apos;s information through Repair Bee without that consent is a serious
+              violation of these Terms and may result in immediate suspension.
+            </p>
+          ),
+        },
+        {
           heading: 'Prohibited conduct',
           body: (
             <ul className="list-disc space-y-1 pl-5">

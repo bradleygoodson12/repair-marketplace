@@ -49,6 +49,11 @@ export default async function AdminInspectorsPage() {
       <Card className="mb-6">
         <CardContent>
           <CreateInspectorForm />
+          <p className="mt-3 text-xs text-gray-500">
+            Reminder: before creating a partner profile, confirm with the inspection company that they&apos;ll only
+            share client information through Repair Bee with that client&apos;s explicit consent (see Terms of
+            Service, &quot;Inspector accounts and client information&quot;).
+          </p>
         </CardContent>
       </Card>
       <div className="flex flex-col gap-2">

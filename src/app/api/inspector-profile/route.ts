@@ -10,6 +10,7 @@ const schema = z.object({
   companyName: z.string().trim().min(1),
   contactName: z.string().trim().optional(),
   contactPhone: z.string().trim().optional(),
+  clientConsentAcknowledged: z.boolean().optional(),
 });
 
 // Self-serve equivalent of /api/admin/inspectors — the inspector completing
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
 
   const parsed = schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
-  const { companyName, contactName, contactPhone } = parsed.data;
+  const { companyName, contactName, contactPhone, clientConsentAcknowledged } = parsed.data;
 
   const existing = await prisma.inspectorPartner.findUnique({ where: { userId: session.user.id } });
 
@@ -35,6 +36,16 @@ export async function POST(req: Request) {
       data: { companyName, contactName: contactName || null, contactPhone: contactPhone || null },
     });
     return NextResponse.json({ id: updated.id, slug: updated.slug });
+  }
+
+  // Required only on first-time setup, not on later edits — this is the
+  // one-time attestation referenced in the Terms of Service's "Inspector
+  // accounts and client information" section.
+  if (!clientConsentAcknowledged) {
+    return NextResponse.json(
+      { error: 'You must confirm you will only share client information with their explicit consent.' },
+      { status: 400 },
+    );
   }
 
   const slug = await uniqueSlug(slugify(companyName), (s) =>
@@ -49,6 +60,7 @@ export async function POST(req: Request) {
       contactName: contactName || null,
       contactEmail: session.user.email ?? null,
       contactPhone: contactPhone || null,
+      clientConsentAcknowledgedAt: new Date(),
     },
   });
 

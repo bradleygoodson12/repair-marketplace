@@ -99,6 +99,15 @@ export default async function InspectorDashboardPage() {
         </CardContent>
       </Card>
 
+      <p className="mb-6 rounded-md bg-gray-50 p-3 text-sm text-gray-600">
+        Reminder: only share a client&apos;s inspection report or personal information through Repair Bee with
+        their explicit consent. See our{' '}
+        <Link href="/terms" className="text-brand-700 underline">
+          Terms of Service
+        </Link>
+        .
+      </p>
+
       <div className="mb-6">
         <PreferredContractorsCard contractors={contractors} categories={categories} />
       </div>
