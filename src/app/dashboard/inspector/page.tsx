@@ -62,7 +62,17 @@ export default async function InspectorDashboardPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-12">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">{inspector.companyName}</h1>
+        <div className="flex items-center gap-3">
+          {inspector.logoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={inspector.logoUrl}
+              alt={`${inspector.companyName} logo`}
+              className="h-10 w-10 rounded border border-gray-200 object-contain"
+            />
+          )}
+          <h1 className="text-2xl font-bold text-gray-900">{inspector.companyName}</h1>
+        </div>
         <Link href="#edit-profile" className="text-sm font-medium text-brand-600 hover:underline">
           Edit profile
         </Link>
@@ -119,6 +129,7 @@ export default async function InspectorDashboardPage() {
             initialCompanyName={inspector.companyName}
             initialContactName={inspector.contactName ?? ''}
             initialContactPhone={inspector.contactPhone ?? ''}
+            initialLogoUrl={inspector.logoUrl}
           />
         </CardContent>
       </Card>

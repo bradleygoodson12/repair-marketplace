@@ -10,6 +10,7 @@ const schema = z.object({
   companyName: z.string().trim().min(1),
   contactName: z.string().trim().optional(),
   contactPhone: z.string().trim().optional(),
+  logoUrl: z.string().url().nullable().optional(),
   clientConsentAcknowledged: z.boolean().optional(),
 });
 
@@ -26,14 +27,19 @@ export async function POST(req: Request) {
 
   const parsed = schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
-  const { companyName, contactName, contactPhone, clientConsentAcknowledged } = parsed.data;
+  const { companyName, contactName, contactPhone, logoUrl, clientConsentAcknowledged } = parsed.data;
 
   const existing = await prisma.inspectorPartner.findUnique({ where: { userId: session.user.id } });
 
   if (existing) {
     const updated = await prisma.inspectorPartner.update({
       where: { id: existing.id },
-      data: { companyName, contactName: contactName || null, contactPhone: contactPhone || null },
+      data: {
+        companyName,
+        contactName: contactName || null,
+        contactPhone: contactPhone || null,
+        logoUrl: logoUrl ?? null,
+      },
     });
     return NextResponse.json({ id: updated.id, slug: updated.slug });
   }
@@ -60,6 +66,7 @@ export async function POST(req: Request) {
       contactName: contactName || null,
       contactEmail: session.user.email ?? null,
       contactPhone: contactPhone || null,
+      logoUrl: logoUrl ?? null,
       clientConsentAcknowledgedAt: new Date(),
     },
   });

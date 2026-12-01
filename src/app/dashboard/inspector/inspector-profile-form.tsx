@@ -4,20 +4,24 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { LogoUploader } from '@/components/logo-uploader';
 
 export function InspectorProfileForm({
   initialCompanyName = '',
   initialContactName = '',
   initialContactPhone = '',
+  initialLogoUrl = null,
 }: {
   initialCompanyName?: string;
   initialContactName?: string;
   initialContactPhone?: string;
+  initialLogoUrl?: string | null;
 }) {
   const isFirstTimeSetup = !initialCompanyName;
   const [companyName, setCompanyName] = useState(initialCompanyName);
   const [contactName, setContactName] = useState(initialContactName);
   const [contactPhone, setContactPhone] = useState(initialContactPhone);
+  const [logoUrl, setLogoUrl] = useState<string | null>(initialLogoUrl);
   const [clientConsentAcknowledged, setClientConsentAcknowledged] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -31,7 +35,7 @@ export function InspectorProfileForm({
       const res = await fetch('/api/inspector-profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ companyName, contactName, contactPhone, clientConsentAcknowledged }),
+        body: JSON.stringify({ companyName, contactName, contactPhone, logoUrl, clientConsentAcknowledged }),
       });
 
       if (!res.ok) {
@@ -57,6 +61,10 @@ export function InspectorProfileForm({
       <div>
         <label className="mb-1 block text-sm font-medium text-gray-700">Company name</label>
         <Input required value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
+      </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium text-gray-700">Company logo (optional)</label>
+        <LogoUploader value={logoUrl} onChange={setLogoUrl} />
       </div>
       <div>
         <label className="mb-1 block text-sm font-medium text-gray-700">Contact name (optional)</label>
