@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -15,7 +14,6 @@ export function InspectorProfileForm({
   initialContactName?: string;
   initialContactPhone?: string;
 }) {
-  const router = useRouter();
   const isFirstTimeSetup = !initialCompanyName;
   const [companyName, setCompanyName] = useState(initialCompanyName);
   const [contactName, setContactName] = useState(initialContactName);
@@ -29,20 +27,29 @@ export function InspectorProfileForm({
     setLoading(true);
     setError(null);
 
-    const res = await fetch('/api/inspector-profile', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ companyName, contactName, contactPhone, clientConsentAcknowledged }),
-    });
+    try {
+      const res = await fetch('/api/inspector-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ companyName, contactName, contactPhone, clientConsentAcknowledged }),
+      });
 
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(typeof data.error === 'string' ? data.error : 'Could not save your profile.');
+        return;
+      }
+
+      // Full reload rather than router.refresh() for this one-time
+      // setup-to-dashboard transition -- guarantees the next render reflects
+      // the row we just created/updated instead of depending on a
+      // background RSC refetch visibly completing.
+      window.location.reload();
+    } catch {
+      setError('Could not reach the server. Check your connection and try again.');
+    } finally {
       setLoading(false);
-      setError(typeof data.error === 'string' ? data.error : 'Could not save your profile.');
-      return;
     }
-
-    router.refresh();
   }
 
   return (
