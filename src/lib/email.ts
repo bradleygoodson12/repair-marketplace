@@ -835,6 +835,31 @@ export async function sendNewProPendingEmail(params: { to: string; businessName:
   );
 }
 
+export async function sendRoleChangedEmail(params: {
+  to: string;
+  name: string;
+  newRole: 'CUSTOMER' | 'PRO' | 'INSPECTOR';
+}) {
+  const roleConfig = {
+    CUSTOMER: { url: `${origin()}/dashboard/customer`, label: 'customer', cta: 'Go to your dashboard' },
+    PRO: { url: `${origin()}/dashboard/pro`, label: 'pro', cta: 'Set up your pro profile' },
+    INSPECTOR: { url: `${origin()}/dashboard/inspector`, label: 'inspector', cta: 'Set up your inspector profile' },
+  }[params.newRole];
+
+  await sendEmail(
+    params.to,
+    'Your Repair Bee account type has changed',
+    layout(
+      'Your account type has changed',
+      `<p style="margin:0 0 8px;">Hi ${params.name},</p>
+       <p style="margin:0 0 8px;">Our team updated your Repair Bee account to a <strong>${roleConfig.label}</strong> account.</p>
+       <p style="margin:0;">Please take a moment to review your profile and add any information relevant to your new account type.</p>`,
+      roleConfig.url,
+      roleConfig.cta,
+    ),
+  );
+}
+
 export async function sendPublicInviteEmail(params: {
   to: string;
   inviteeName: string;

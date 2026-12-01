@@ -5,6 +5,7 @@ import { getAdminSession } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
 
 import { DeleteUserButton } from './delete-user-button';
+import { RoleSwitch } from './role-switch';
 import { SuspendButton } from './suspend-button';
 
 export default async function AdminUsersPage() {
@@ -46,6 +47,9 @@ export default async function AdminUsersPage() {
               </div>
               {u.id !== session?.user.id && (
                 <div className="flex flex-shrink-0 items-center gap-3">
+                  {u.role !== 'ADMIN' && (
+                    <RoleSwitch userId={u.id} role={u.role as 'CUSTOMER' | 'PRO' | 'INSPECTOR'} />
+                  )}
                   <SuspendButton userId={u.id} suspended={u.suspended} />
                   <DeleteUserButton userId={u.id} name={u.name} />
                 </div>

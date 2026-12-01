@@ -29,7 +29,8 @@ type NotificationType =
   | 'SYSTEM_ERROR'
   | 'WAITLIST_SPOT_OFFERED'
   | 'REQUEST_EXPIRING_SOON'
-  | 'REQUEST_EXPIRED';
+  | 'REQUEST_EXPIRED'
+  | 'ACCOUNT_TYPE_CHANGED';
 
 // In-app notifications are best-effort, same spirit as the email sends they
 // usually run alongside — a failure here should never break the request
