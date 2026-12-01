@@ -66,7 +66,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // subscription status — a later subscription change doesn't retroactively
   // alter a quote already sent or already paid for.
   const isActiveSubscriber = proProfile.subscriptionStatus === 'ACTIVE';
-  const quoteFeeRequiredCents = isActiveSubscriber ? null : QUOTE_PRICE_CENTS;
+  // "First quote free" promo: a pro's first otherwise-billable quote is
+  // waived. keptFromPromo re-honors that on an edit to the *same* quote
+  // (so revising it doesn't suddenly start charging); grantingFreePassNow
+  // is only true the one time the pass is actually spent, which is also
+  // the only time firstQuoteFreeUsedAt gets set.
+  const keptFromPromo = !isActiveSubscriber && !!existingQuote?.feeWaivedAsPromo;
+  const grantingFreePassNow = !isActiveSubscriber && !keptFromPromo && !proProfile.firstQuoteFreeUsedAt;
+  const feeWaivedAsPromo = keptFromPromo || grantingFreePassNow;
+  const quoteFeeRequiredCents = isActiveSubscriber || feeWaivedAsPromo ? null : QUOTE_PRICE_CENTS;
   const keepsPriorPayment = !!existingQuote?.quoteFeePaidAt && existingQuote.quoteFeeRequiredCents === quoteFeeRequiredCents;
   // Only notify the customer the first time their quote becomes visible —
   // not on every edit of a quote that's already live.
@@ -79,6 +87,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       status: 'PENDING',
       quoteFeeRequiredCents,
       quoteFeePaidAt: keepsPriorPayment ? existingQuote!.quoteFeePaidAt : null,
+      feeWaivedAsPromo,
     },
     create: {
       ...parsed.data,
@@ -86,8 +95,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       proProfileId: proProfile.id,
       quoteFeeRequiredCents,
       quoteFeePaidAt: null,
+      feeWaivedAsPromo,
     },
   });
+
+  if (grantingFreePassNow) {
+    await prisma.proProfile.update({ where: { id: proProfile.id }, data: { firstQuoteFreeUsedAt: new Date() } });
+  }
 
   // Fee owed and not yet paid — the quote exists but stays hidden from the
   // customer and other pros until payment clears (see requests/[id]/page.tsx
@@ -154,6 +168,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           propertyAddress,
           requestId: request.id,
           feeChargedCents: null,
+          firstQuoteFreePromo: feeWaivedAsPromo,
         }),
       );
     }

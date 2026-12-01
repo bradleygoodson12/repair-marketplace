@@ -57,10 +57,11 @@ export default function ProSignupLandingPage() {
 
         <Card className="mt-6 border-brand-200 bg-brand-50">
           <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
-            <h3 className="font-bold text-gray-900">${quotePriceDollars} per quote — pay only when you bid</h3>
+            <h3 className="font-bold text-gray-900">Your first quote is free</h3>
             <p className="max-w-md text-sm text-gray-600">
-              Every job lead in your area is free to browse. You're only charged the ${quotePriceDollars} fee the
-              moment you actually send a quote — nothing up front, no cost for leads you skip.
+              Every job lead in your area is free to browse, and your very first quote costs nothing. After that,
+              you're only charged ${quotePriceDollars} the moment you actually send a quote — nothing up front, no
+              cost for leads you skip.
             </p>
             <p className="mt-1 text-xs text-gray-500">
               Bidding on a lot of jobs? Switch to ${subscriptionPriceDollars}/month for unlimited quotes any time —

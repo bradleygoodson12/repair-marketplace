@@ -317,6 +317,7 @@ export default async function ProDashboardPage() {
         }
         subscriptionPriceDollars={SUBSCRIPTION_PRICE_CENTS / 100}
         quotePriceDollars={QUOTE_PRICE_CENTS / 100}
+        firstQuoteFreeAvailable={!proProfile.firstQuoteFreeUsedAt}
       />
 
       <ConnectVerificationCard

@@ -185,6 +185,12 @@ model ProProfile {
   stripeSubscriptionId String?
   subscriptionStatus   SubscriptionStatus @default(NONE)
   subscriptionCurrentPeriodEnd DateTime?
+  // Set the first time a pay-per-quote fee is waived under the "first quote
+  // free" promo — null means this pro's one-time free pass is still
+  // available. Untouched by subscribing/unsubscribing: a pro who tries the
+  // platform via subscription first and later switches to pay-per-quote
+  // still gets their first otherwise-billable quote free.
+  firstQuoteFreeUsedAt DateTime?
   // A Stripe Connect Express account used ONLY for identity/business
   // verification (real KYC: business details, EIN, bank account) — we
   // never create a Transfer or Charge against it. This strengthens what
@@ -486,6 +492,11 @@ model Quote {
   // the customer and other pros (see requests/[id]/page.tsx) until paid.
   quoteFeeRequiredCents Int?
   quoteFeePaidAt         DateTime?
+  // Set when this specific quote was waived under the "first quote free"
+  // promo (see ProProfile.firstQuoteFreeUsedAt) rather than because the pro
+  // was a subscriber — kept on the quote itself so editing it later doesn't
+  // re-evaluate and start charging once the pro's one-time pass is spent.
+  feeWaivedAsPromo       Boolean     @default(false)
   stripeSessionId        String?
   createdAt            DateTime    @default(now())
   updatedAt            DateTime    @updatedAt
@@ -706,6 +717,24 @@ model PreferredContractor {
   @@index([submittedByUserId])
   @@index([submittedByInspectorId])
   @@index([contractorEmail])
+}
+
+// A public, no-login "invite a friend" submission (homepage "Invite"
+// button) — distinct from PreferredContractor, which requires an existing
+// inspector/customer account and only invites a contractor. Anyone can
+// submit one of these for any role, so it's rate-limited by IP in the API
+// route rather than tied to a session.
+model PublicInvite {
+  id            String   @id @default(cuid())
+  inviteeName   String
+  inviteeEmail  String
+  inviteePhone  String?
+  role          Role
+  inviterName   String?
+  inviterEmail  String?
+  createdAt     DateTime @default(now())
+
+  @@index([inviteeEmail])
 }
 
 model RepairLineItem {

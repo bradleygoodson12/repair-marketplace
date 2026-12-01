@@ -20,11 +20,13 @@ export function QuoteForm({
   defaultMessage,
   defaultDurationDays,
   templates = [],
+  showFreeQuoteBanner = false,
 }: {
   requestId: string;
   defaultMessage?: string | null;
   defaultDurationDays?: number | null;
   templates?: QuickQuoteTemplate[];
+  showFreeQuoteBanner?: boolean;
 }) {
   const router = useRouter();
   const [priceMode, setPriceMode] = useState<'exact' | 'estimate' | 'range'>('exact');
@@ -91,6 +93,11 @@ export function QuoteForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      {showFreeQuoteBanner && (
+        <p className="rounded-md border border-brand-200 bg-brand-50 p-3 text-sm font-medium text-brand-800">
+          ✨ Your first quote on Repair Bee is free — no fee for this one.
+        </p>
+      )}
       {templates.length > 0 && (
         <div>
           <label className="mb-1 block text-sm font-medium text-gray-700">Use a quick-quote template</label>

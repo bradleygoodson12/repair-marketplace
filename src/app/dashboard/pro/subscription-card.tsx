@@ -13,6 +13,7 @@ interface Props {
   currentPeriodEnd: string | null;
   subscriptionPriceDollars: number;
   quotePriceDollars: number;
+  firstQuoteFreeAvailable: boolean;
 }
 
 export function SubscriptionCard({
@@ -21,6 +22,7 @@ export function SubscriptionCard({
   currentPeriodEnd,
   subscriptionPriceDollars,
   quotePriceDollars,
+  firstQuoteFreeAvailable,
 }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -79,8 +81,15 @@ export function SubscriptionCard({
           <div>
             <h2 className="font-bold text-gray-900">Pay per quote</h2>
             <p className="text-sm text-gray-600">
-              All leads in your area are free to view — pay ${quotePriceDollars} only when you send a quote. Switch
-              to a monthly subscription any time for unlimited quoting with no per-quote fee.
+              All leads in your area are free to view —{' '}
+              {firstQuoteFreeAvailable ? (
+                <>
+                  your <strong>first quote is free</strong>, then ${quotePriceDollars} per quote after that.
+                </>
+              ) : (
+                <>pay ${quotePriceDollars} only when you send a quote.</>
+              )}{' '}
+              Switch to a monthly subscription any time for unlimited quoting with no per-quote fee.
             </p>
             {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
           </div>

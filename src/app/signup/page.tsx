@@ -10,13 +10,20 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input, Select } from '@/components/ui/input';
 import { sanitizeRedirectPath } from '@/lib/utils';
 
+const VALID_ROLES = ['CUSTOMER', 'PRO', 'INSPECTOR'] as const;
+
 function SignupForm() {
-  const redirectTo = sanitizeRedirectPath(useSearchParams().get('redirect'));
+  const searchParams = useSearchParams();
+  const redirectTo = sanitizeRedirectPath(searchParams.get('redirect'));
   const loginHref = redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : '/login';
+  const roleParam = searchParams.get('role');
+  const initialRole = (VALID_ROLES as readonly string[]).includes(roleParam ?? '')
+    ? (roleParam as (typeof VALID_ROLES)[number])
+    : 'CUSTOMER';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'CUSTOMER' | 'PRO' | 'INSPECTOR'>('CUSTOMER');
+  const [role, setRole] = useState<'CUSTOMER' | 'PRO' | 'INSPECTOR'>(initialRole);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [registered, setRegistered] = useState(false);

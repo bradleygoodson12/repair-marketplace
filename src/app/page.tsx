@@ -132,6 +132,24 @@ export default async function HomePage() {
           <CategoryGrid categories={categories} />
         </div>
       </section>
+
+      {!session && (
+        <section className="border-t border-gray-200 px-4 py-16 text-center">
+          <div className="mx-auto max-w-xl">
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">Know someone who&apos;d be a good fit?</h2>
+            <p className="mb-6 text-gray-600">
+              Invite a real estate professional, a contractor, or a home inspector to join Repair Bee — no account
+              needed to send one.
+            </p>
+            <Link
+              href="/invite"
+              className="inline-flex items-center justify-center rounded-lg bg-gray-950 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-gray-800"
+            >
+              Invite someone to Repair Bee
+            </Link>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

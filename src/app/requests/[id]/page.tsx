@@ -385,6 +385,9 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                 defaultMessage={proProfile.defaultQuoteMessage}
                 defaultDurationDays={proProfile.defaultDurationDays}
                 templates={proProfile.quickQuoteTemplates}
+                showFreeQuoteBanner={
+                  proProfile.subscriptionStatus !== 'ACTIVE' && !proProfile.firstQuoteFreeUsedAt
+                }
               />
             </CardContent>
           </Card>

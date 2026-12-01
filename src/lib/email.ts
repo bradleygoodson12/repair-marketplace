@@ -244,11 +244,14 @@ export async function sendQuoteConfirmationEmail(params: {
   propertyAddress: string;
   requestId: string;
   feeChargedCents: number | null;
+  firstQuoteFreePromo?: boolean;
 }) {
   const url = `${origin()}/requests/${params.requestId}`;
   const feeHtml = params.feeChargedCents
     ? `<p style="margin:0;">You were charged <strong>${formatCents(params.feeChargedCents)}</strong> for this quote — here's your receipt for your records.</p>`
-    : `<p style="margin:0; color:#71717a;">No quote fee was charged — this one's covered by your subscription.</p>`;
+    : params.firstQuoteFreePromo
+      ? `<p style="margin:0; color:#71717a;">No quote fee was charged — your first quote on Repair Bee is on us!</p>`
+      : `<p style="margin:0; color:#71717a;">No quote fee was charged — this one's covered by your subscription.</p>`;
   await sendEmail(
     params.to,
     `Receipt for your quote — "${params.requestTitle}"`,
@@ -653,7 +656,7 @@ export async function sendProWelcomeEmail(params: {
        <p style="margin:0 0 14px;">Speed matters. Customers often go with whoever responds first and quotes clearly — the faster you review a lead and send a quote, the better your odds of winning the job.</p>
 
        <p style="margin:0 0 2px; font-weight:600; color:#18181b;">Pay-per-quote vs. subscription</p>
-       <p style="margin:0 0 6px;">You choose how you pay for sending quotes, and can switch anytime from your dashboard:</p>
+       <p style="margin:0 0 6px;">You choose how you pay for sending quotes, and can switch anytime from your dashboard — and your very first quote is free, on us:</p>
        <ul style="margin:0 0 14px; padding-left:18px;">
          <li style="margin:0 0 4px;"><strong>Pay-per-quote ($${params.quotePriceDollars}/quote)</strong> — the default. No monthly cost, you only pay when you actually send a quote. Good for testing the waters.</li>
          <li><strong>Subscription ($${params.subscriptionPriceDollars}/month)</strong> — unlimited quotes, no per-quote fee. Pays for itself once you're quoting regularly.</li>
@@ -802,6 +805,52 @@ export async function sendNewProPendingEmail(params: { to: string; businessName:
       `<p style="margin:0;"><strong>${params.businessName}</strong> just created a pro profile and is waiting on verification before they can subscribe.</p>`,
       url,
       'Review pros',
+    ),
+  );
+}
+
+export async function sendPublicInviteEmail(params: {
+  to: string;
+  inviteeName: string;
+  role: 'CUSTOMER' | 'PRO' | 'INSPECTOR';
+  inviterName: string | null;
+}) {
+  const roleConfig = {
+    CUSTOMER: {
+      url: `${origin()}/signup?role=CUSTOMER`,
+      label: 'Create your account',
+      roleLabel: 'homeowner or real estate professional',
+      blurb: 'post a repair request and get free, no-obligation quotes from vetted local pros',
+    },
+    PRO: {
+      url: `${origin()}/pro/signup`,
+      label: 'Sign up as a pro',
+      roleLabel: 'repair pro',
+      blurb:
+        "browse real repair leads for free, and your very first quote is free too — $5 per quote (or a flat monthly subscription) after that, with no commissions ever",
+    },
+    INSPECTOR: {
+      url: `${origin()}/inspector/signup`,
+      label: 'Sign up as an inspector',
+      roleLabel: 'home inspector',
+      blurb: 'get a free referral link for your clients and recommend the contractors you already trust',
+    },
+  }[params.role];
+
+  const intro = params.inviterName
+    ? `<strong>${params.inviterName}</strong> invited you`
+    : "You've been invited";
+
+  await sendEmail(
+    params.to,
+    params.inviterName ? `${params.inviterName} invited you to join Repair Bee` : "You've been invited to join Repair Bee",
+    layout(
+      "You've been invited to Repair Bee",
+      `<p style="margin:0 0 8px;">Hi ${params.inviteeName},</p>
+       <p style="margin:0 0 8px;">${intro} to join Repair Bee, a marketplace that connects homeowners, real estate professionals, home inspectors, and repair contractors.</p>
+       <p style="margin:0;">As a ${roleConfig.roleLabel}, you'll be able to ${roleConfig.blurb}.</p>`,
+      roleConfig.url,
+      roleConfig.label,
     ),
   );
 }
