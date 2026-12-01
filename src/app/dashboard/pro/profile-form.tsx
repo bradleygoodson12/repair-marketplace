@@ -134,7 +134,7 @@ export function ProProfileForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div>
+      <div id="profile-photo" className="scroll-mt-20">
         <label className="mb-1 block text-sm font-medium text-gray-700">Business photo (optional)</label>
         <PhotoUploader value={photoUrls} onChange={setPhotoUrls} max={1} />
       </div>
@@ -233,7 +233,7 @@ export function ProProfileForm({
           })}
         </div>
       </div>
-      <div className="rounded-lg border border-gray-200 p-4">
+      <div id="license-insurance" className="scroll-mt-20 rounded-lg border border-gray-200 p-4">
         <label className="mb-1 block text-sm font-medium text-gray-700">License &amp; insurance</label>
         <p className="mb-3 text-xs text-gray-500">
           Many trades (plumbing, electrical, HVAC, etc.) require a state license — requirements vary by state, so

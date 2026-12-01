@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { AccountProfileForm } from '@/components/account-profile-form';
 import { PreferredContractorsCard } from '@/components/preferred-contractors-card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
@@ -80,7 +81,30 @@ export default async function CustomerDashboardPage() {
       </div>
 
       {requests.length === 0 ? (
-        <p className="text-gray-500">You haven't posted any repair jobs yet.</p>
+        <Card className="mb-6">
+          <CardContent>
+            <h2 className="mb-2 font-bold text-gray-900">Getting started</h2>
+            <ul className="flex flex-col gap-2 text-sm text-gray-600">
+              <li>
+                <strong className="text-gray-900">Post a repair need</strong> — describe the job and we'll match you
+                with local pros who quote it directly.
+              </li>
+              <li>
+                <strong className="text-gray-900">Or upload a repair list</strong> — got an inspection report
+                already? Upload it and we'll pull out every repair item automatically.
+              </li>
+              <li>
+                <strong className="text-gray-900">Working on behalf of a client?</strong> Check &quot;post as
+                agent&quot; when posting a request and add their email — they&apos;ll get a copy of every quote
+                automatically, no account needed on their end.
+              </li>
+              <li>
+                <strong className="text-gray-900">Already have contractors you trust?</strong> Recommend them above
+                and we&apos;ll invite them to join as a pro.
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
       ) : (
         <div className="flex flex-col gap-3">
           {propertyOrder.map((propertyId) => {

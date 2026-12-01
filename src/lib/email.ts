@@ -673,6 +673,32 @@ export async function sendProWelcomeEmail(params: {
   );
 }
 
+export async function sendCustomerWelcomeEmail(params: { to: string; name: string }) {
+  const url = `${origin()}/dashboard/customer`;
+  await sendEmail(
+    params.to,
+    'Welcome to Repair Bee — here’s how it works',
+    layout(
+      'Welcome to Repair Bee!',
+      `<p style="margin:0 0 14px;">Thanks for joining, ${params.name}. Here's how to get the most out of it.</p>
+
+       <p style="margin:0 0 2px; font-weight:600; color:#18181b;">Two ways to get started</p>
+       <p style="margin:0 0 14px;">Post a repair need directly, or upload an inspection report or repair list — we'll pull out every repair item automatically and match each one to the right type of local pro, so you get quotes from several pros at once with no repeat data entry.</p>
+
+       <p style="margin:0 0 2px; font-weight:600; color:#18181b;">Working on behalf of a client?</p>
+       <p style="margin:0 0 14px;">If you're a real estate agent posting on behalf of a buyer or seller, check "post as agent" when you submit a request and add your client's email — they'll get a copy of every quote notification automatically, so they stay in the loop without needing their own account.</p>
+
+       <p style="margin:0 0 2px; font-weight:600; color:#18181b;">Already have contractors you trust?</p>
+       <p style="margin:0 0 14px;">Recommend them from your dashboard and we'll invite them to join Repair Bee as a pro — handy if you work with the same trades across multiple properties or clients.</p>
+
+       <p style="margin:0 0 2px; font-weight:600; color:#18181b;">Every lead is free to post</p>
+       <p style="margin:0;">There's no cost to you to post a request, get quotes, or message pros — you only ever pay the pro you choose, directly, for the actual repair work.</p>`,
+      url,
+      'Go to your dashboard',
+    ),
+  );
+}
+
 export async function sendProVerifiedEmail(params: { to: string; businessName: string }) {
   const url = `${origin()}/dashboard/pro`;
   await sendEmail(

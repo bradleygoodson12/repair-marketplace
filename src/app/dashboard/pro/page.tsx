@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { authOptions } from '@/lib/auth';
 import { deriveServiceLocation, getFullCategoryIds } from '@/lib/capacity';
 import { QUOTE_PRICE_CENTS, SUBSCRIPTION_PRICE_CENTS } from '@/lib/pricing';
@@ -17,6 +16,7 @@ import { ConnectVerificationCard } from './connect-verification-card';
 import { EditProfileToggle } from './edit-profile-toggle';
 import { LeadCard } from './lead-card';
 import { PaymentStatusBanner } from './payment-status-banner';
+import { ProfileStrengthCard } from './profile-strength-card';
 import { ProProfileForm } from './profile-form';
 import { QuoteDefaultsForm } from './quote-defaults-form';
 import { QuickQuoteTemplatesCard } from './quick-quote-templates-card';
@@ -268,21 +268,34 @@ export default async function ProDashboardPage() {
         unreadMessageCount={unreadMessageCount}
       />
 
-      {portfolioPhotos.length === 0 && (
-        <Card className="mb-4 border-brand-200 bg-brand-50/40">
-          <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-semibold text-gray-900">Add photos of your work — 0/12 added</p>
-              <p className="text-sm text-gray-600">
-                Pros with portfolio photos get noticed and chosen more often. Show customers what you can do.
-              </p>
-            </div>
-            <Link href="/dashboard/pro?editProfile=portfolio#portfolio-photos" className="flex-shrink-0">
-              <Button size="sm">Add photos</Button>
-            </Link>
-          </CardContent>
-        </Card>
-      )}
+      <ProfileStrengthCard
+        items={[
+          {
+            label: 'Add a profile photo',
+            done: !!proProfile.photoUrl,
+            href: '/dashboard/pro?editProfile=photo#profile-photo',
+          },
+          {
+            label: 'Add portfolio photos',
+            done: portfolioPhotos.length > 0,
+            href: '/dashboard/pro?editProfile=portfolio#portfolio-photos',
+          },
+          ...((proProfile.isLicensed || proProfile.isInsured) && proProfile.licenseDocumentUrls.length === 0
+            ? [
+                {
+                  label: 'Upload your license/insurance documents',
+                  done: false,
+                  href: '/dashboard/pro?editProfile=license#license-insurance',
+                },
+              ]
+            : []),
+          {
+            label: 'Set a default quote message',
+            done: !!proProfile.defaultQuoteMessage,
+            href: '/dashboard/pro#quote-defaults',
+          },
+        ]}
+      />
 
       <div className="mb-4">
         <Suspense fallback={null}>
@@ -325,10 +338,12 @@ export default async function ProDashboardPage() {
         hasStartedOnboarding={!!proProfile.stripeConnectAccountId}
       />
 
-      <QuoteDefaultsForm
-        initialMessage={proProfile.defaultQuoteMessage}
-        initialDurationDays={proProfile.defaultDurationDays}
-      />
+      <div id="quote-defaults" className="scroll-mt-20">
+        <QuoteDefaultsForm
+          initialMessage={proProfile.defaultQuoteMessage}
+          initialDurationDays={proProfile.defaultDurationDays}
+        />
+      </div>
 
       <QuickQuoteTemplatesCard templates={proProfile.quickQuoteTemplates} />
 

@@ -30,6 +30,14 @@ interface ProfileValues {
   portfolioPhotos: PortfolioPhoto[];
 }
 
+// Maps the `editProfile` query param (set by a dashboard nudge link) to the
+// section id inside ProProfileForm it should scroll to once the form opens.
+const EDIT_PROFILE_SECTIONS: Record<string, string> = {
+  photo: 'profile-photo',
+  license: 'license-insurance',
+  portfolio: 'portfolio-photos',
+};
+
 export function EditProfileToggle({
   categories,
   initialValues,
@@ -42,7 +50,8 @@ export function EditProfileToggle({
   waitlistedCategoryIds?: string[];
 }) {
   const searchParams = useSearchParams();
-  const openOnLoad = searchParams.get('editProfile') === 'portfolio';
+  const sectionId = EDIT_PROFILE_SECTIONS[searchParams.get('editProfile') ?? ''];
+  const openOnLoad = !!sectionId;
   const [editing, setEditing] = useState(openOnLoad);
 
   // Lets a link elsewhere on the dashboard (e.g. the "add portfolio photos"
@@ -58,12 +67,12 @@ export function EditProfileToggle({
   }, [openOnLoad]);
 
   useEffect(() => {
-    if (!editing || !openOnLoad) return;
-    const id = requestAnimationFrame(() => {
-      document.getElementById('portfolio-photos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!editing || !sectionId) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-    return () => cancelAnimationFrame(id);
-  }, [editing, openOnLoad]);
+    return () => cancelAnimationFrame(frame);
+  }, [editing, sectionId]);
 
   if (!editing) {
     return (
