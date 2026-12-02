@@ -64,8 +64,8 @@ export default function ProSignupLandingPage() {
               cost for leads you skip.
             </p>
             <p className="mt-1 text-xs text-gray-500">
-              Bidding on a lot of jobs? Switch to ${subscriptionPriceDollars}/month for unlimited quotes any time —
-              no per-quote fees.
+              Bidding on a lot of jobs? Switch to our early-bird subscription rate of ${subscriptionPriceDollars}
+              /month any time for unlimited quotes — introductory pricing, may go up later.
             </p>
           </CardContent>
         </Card>

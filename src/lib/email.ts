@@ -667,8 +667,8 @@ export async function sendProWelcomeEmail(params: {
        <p style="margin:0 0 2px; font-weight:600; color:#18181b;">Pay-per-quote vs. subscription</p>
        <p style="margin:0 0 6px;">You choose how you pay for sending quotes, and can switch anytime from your dashboard — and your very first quote is free, on us:</p>
        <ul style="margin:0 0 14px; padding-left:18px;">
-         <li style="margin:0 0 4px;"><strong>Pay-per-quote ($${params.quotePriceDollars}/quote)</strong> — the default. No monthly cost, you only pay when you actually send a quote. Good for testing the waters.</li>
-         <li><strong>Subscription ($${params.subscriptionPriceDollars}/month)</strong> — unlimited quotes, no per-quote fee. Pays for itself once you're quoting regularly.</li>
+         <li style="margin:0 0 4px;"><strong>Pay-per-quote ($${params.quotePriceDollars}/quote)</strong> — the default, and what most pros stick with. No monthly cost, you only pay when you actually send a quote.</li>
+         <li><strong>Subscription ($${params.subscriptionPriceDollars}/month — early-bird rate)</strong> — unlimited quotes, no per-quote fee, for pros sending a high volume of quotes. This is an introductory price and may rise over time.</li>
        </ul>
 
        <p style="margin:0 0 2px; font-weight:600; color:#18181b;">Get the most out of your profile</p>

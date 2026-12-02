@@ -89,11 +89,12 @@ export function SubscriptionCard({
               ) : (
                 <>pay ${quotePriceDollars} only when you send a quote.</>
               )}{' '}
-              Switch to a monthly subscription any time for unlimited quoting with no per-quote fee.
+              Prefer unlimited quoting? Our ${subscriptionPriceDollars}/mo subscription is an early-bird introductory
+              rate — it won't stay this low forever, so most pros do fine sticking with pay-per-quote.
             </p>
             {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
           </div>
-          <Button onClick={startCheckout} disabled={loading} className="flex-shrink-0">
+          <Button onClick={startCheckout} disabled={loading} variant="outline" className="flex-shrink-0">
             {loading ? 'Redirecting…' : `Switch to subscription — $${subscriptionPriceDollars}/mo`}
           </Button>
         </CardContent>
@@ -111,7 +112,7 @@ export function SubscriptionCard({
               ? `You can quote every job lead with no per-quote fee${currentPeriodEnd ? ` · renews ${currentPeriodEnd}` : ''}.`
               : status === 'PAST_DUE'
                 ? 'Your subscription payment failed — update billing to keep quoting for free.'
-                : `Subscribe for $${subscriptionPriceDollars}/month for unlimited quotes, or pay $${quotePriceDollars} per quote instead.`}
+                : `Subscribe for $${subscriptionPriceDollars}/month (early-bird intro rate) for unlimited quotes, or pay $${quotePriceDollars} per quote instead — most pros just pay per quote.`}
           </p>
           {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
           {isActive && (
