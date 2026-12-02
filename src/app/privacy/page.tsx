@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      lastUpdated="[DATE — set when this is reviewed and published]"
+      lastUpdated="December 2, 2026"
       intro={
         <p>
           This Privacy Policy explains what information Repair Bee (operated by {LEGAL_ENTITY_NAME}, a South
@@ -158,7 +158,8 @@ export default function PrivacyPage() {
             <p>
               We use reasonable technical and organizational measures to protect your information, including
               password hashing and encrypted connections. No method of transmission or storage is 100% secure, and
-              we can&apos;t guarantee absolute security.
+              we can&apos;t guarantee absolute security. If a breach affecting your personal information occurs,
+              we&apos;ll notify you and any relevant authorities as required by applicable law.
             </p>
           ),
         },

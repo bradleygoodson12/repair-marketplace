@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service"
-      lastUpdated="[DATE — set when this is reviewed and published]"
+      lastUpdated="December 2, 2026"
       intro={
         <>
           <p className="mb-3">
@@ -113,13 +113,20 @@ export default function TermsPage() {
                 access and lead delivery: either a per-quote fee charged when a customer accepts that pro&apos;s
                 quote, a flat subscription fee for unlimited quoting, or a fee for an approved change order,
                 depending on the pro&apos;s billing mode and the job. Pros choose and can change their billing mode
-                from their dashboard. Subscriptions renew automatically each billing period until cancelled.
+                from their dashboard.
+              </p>
+              <p>
+                <strong>Subscriptions automatically renew.</strong> A subscription is a recurring charge: it renews
+                automatically at the end of each billing period, at the then-current price, and keeps renewing
+                until you cancel it. You can check your next renewal date and cancel anytime from your billing
+                portal (linked from your dashboard) — cancelling stops future renewals but doesn&apos;t refund the
+                period already paid for.
               </p>
               <p>
                 Fees already billed are final and non-refundable except where required by law or where we expressly
-                state otherwise; cancelling a subscription stops future billing but doesn&apos;t refund the current
-                period. You may not attempt to circumvent, underpay, or avoid a fee owed to Repair Bee, including by
-                arranging with another user to move a quote, job, or payment off the platform in order to avoid it.
+                state otherwise. You may not attempt to circumvent, underpay, or avoid a fee owed to Repair Bee,
+                including by arranging with another user to move a quote, job, or payment off the platform in order
+                to avoid it.
               </p>
             </>
           ),
@@ -303,6 +310,14 @@ export default function TermsPage() {
                 applicable law provide otherwise.
               </p>
               <p>
+                <strong>Mass filings.</strong> If 25 or more similar arbitration demands against Repair Bee are
+                filed by, or with the involvement of, the same law firm or organization within a short period, the
+                American Arbitration Association&apos;s mass arbitration procedures (or any successor rules for
+                coordinated, high-volume filings) apply instead of its standard Consumer Arbitration Rules —
+                including any provisions on staged filing fees, batching claims for resolution together, and using
+                bellwether cases to resolve common issues before the rest proceed.
+              </p>
+              <p>
                 <strong>Class action waiver.</strong> You and Repair Bee agree that any arbitration or court
                 proceeding will be conducted only on an individual basis, not as a class, consolidated, or
                 representative action. If a court or arbitrator decides this class action waiver is unenforceable
@@ -364,6 +379,31 @@ export default function TermsPage() {
               repair work, agreement, or dispute between you and another user. This obligation survives if your
               account or these Terms end.
             </p>
+          ),
+        },
+        {
+          heading: 'Copyright infringement claims (DMCA)',
+          body: (
+            <>
+              <p className="mb-3">
+                If you believe content on Repair Bee infringes your copyright, send a written notice to our
+                designated agent at{' '}
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-700 underline">
+                  {CONTACT_EMAIL}
+                </a>{' '}
+                including: (1) a description of the copyrighted work you claim is infringed; (2) the specific URL
+                or location of the allegedly infringing material; (3) your name, address, phone number, and email;
+                (4) a statement that you have a good-faith belief the use is not authorized by the copyright
+                owner, its agent, or the law; (5) a statement, under penalty of perjury, that the information in
+                your notice is accurate and that you&apos;re authorized to act on the copyright owner&apos;s
+                behalf; and (6) your physical or electronic signature.
+              </p>
+              <p>
+                We&apos;ll remove or disable access to material that appears to infringe and notify the user who
+                posted it, who may submit a counter-notice if they believe the removal was a mistake or
+                misidentification. We may terminate the accounts of users who are repeat infringers.
+              </p>
+            </>
           ),
         },
         {
