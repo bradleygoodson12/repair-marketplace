@@ -13,6 +13,11 @@ export default async function AdminUsersPage() {
   const session = await getAdminSession();
   const [users, categories] = await Promise.all([
     prisma.user.findMany({
+      // Pros with a profile already have their own page (Pros) — keep this
+      // list to customers, inspectors, admins, and any PRO-role account
+      // still mid-transition (role switched but no profile created yet),
+      // which has nowhere else to show up.
+      where: { NOT: { role: 'PRO', proProfile: { isNot: null } } },
       orderBy: { createdAt: 'desc' },
       include: { proProfile: { select: { id: true } } },
     }),
