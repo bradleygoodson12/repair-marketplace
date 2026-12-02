@@ -30,12 +30,12 @@ export function ReportButton({
   const [error, setError] = useState<string | null>(null);
 
   if (submitted) {
-    return <p className="text-xs text-gray-400">Thanks — our team will take a look.</p>;
+    return <p className="text-xs text-gray-500">Thanks — our team will take a look.</p>;
   }
 
   if (!expanded) {
     return (
-      <button type="button" onClick={() => setExpanded(true)} className="text-xs text-gray-400 hover:text-red-600">
+      <button type="button" onClick={() => setExpanded(true)} className="text-xs text-gray-500 hover:text-red-600">
         {label}
       </button>
     );

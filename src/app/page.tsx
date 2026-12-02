@@ -85,7 +85,7 @@ export default async function HomePage() {
               Upload a repair list
             </Link>
           </div>
-          <p className="text-sm text-gray-500">or browse pros by zip code first</p>
+          <p className="text-sm text-gray-400">or browse pros by zip code first</p>
           <ZipSearchForm />
           <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-gray-400">
             {trustPoints.map((point) => (

@@ -67,16 +67,23 @@ export function PreferredContractorsCard({
     <Card>
       <CardContent className="flex flex-col gap-4">
         <div>
-          <h3 className="font-semibold text-gray-900">Recommend a contractor</h3>
+          <h2 className="font-semibold text-gray-900">Recommend a contractor</h2>
           <p className="text-sm text-gray-500">
             Already have a trade you trust? Add them here and we'll invite them to join Repair Bee as a pro.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-2">
-          <Input placeholder="Contractor name" required value={name} onChange={(e) => setName(e.target.value)} />
+          <Input
+            aria-label="Contractor name"
+            placeholder="Contractor name"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
           <Input
             type="email"
+            aria-label="Contractor email"
             placeholder="Contractor email"
             required
             value={email}
@@ -84,12 +91,13 @@ export function PreferredContractorsCard({
           />
           <Input
             type="tel"
+            aria-label="Contractor phone (optional)"
             placeholder="Phone (optional)"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
           />
           {categories.length > 0 && (
-            <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+            <Select aria-label="Trade (optional)" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               <option value="">Trade (optional)</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>

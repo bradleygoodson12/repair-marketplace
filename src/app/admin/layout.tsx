@@ -12,9 +12,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div>
       <div className="bg-gray-950">
         <div className="mx-auto flex max-w-6xl items-center gap-8 px-4 py-6">
-          <Link href="/admin" className="text-lg font-bold text-white">
-            Admin
-          </Link>
+          <h1 className="text-lg font-bold text-white">
+            <Link href="/admin">Admin</Link>
+          </h1>
           <AdminNav />
         </div>
       </div>

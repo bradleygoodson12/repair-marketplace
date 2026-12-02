@@ -32,7 +32,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
   }
 
   if (items.length === 0) {
-    return <p className="text-sm text-gray-400">Nothing here yet.</p>;
+    return <p className="text-sm text-gray-500">Nothing here yet.</p>;
   }
 
   return (
@@ -45,7 +45,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
               <div className={n.read ? 'pl-5' : ''}>
                 <p className="text-sm font-medium text-gray-900">{n.title}</p>
                 {n.body && <p className="mt-0.5 text-sm text-gray-500">{n.body}</p>}
-                <p className="mt-1 text-xs text-gray-400">{formatDate(n.createdAt)}</p>
+                <p className="mt-1 text-xs text-gray-500">{formatDate(n.createdAt)}</p>
               </div>
             </CardContent>
           </Card>

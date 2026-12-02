@@ -77,24 +77,37 @@ function SignupForm() {
           <h1 className="mb-6 text-2xl font-bold text-gray-900">Create your account</h1>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">I am a</label>
-              <Select value={role} onChange={(e) => setRole(e.target.value as 'CUSTOMER' | 'PRO' | 'INSPECTOR')}>
+              <label htmlFor="signup-role" className="mb-1 block text-sm font-medium text-gray-700">
+                I am a
+              </label>
+              <Select
+                id="signup-role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as 'CUSTOMER' | 'PRO' | 'INSPECTOR')}
+              >
                 <option value="CUSTOMER">Customer looking for a repair</option>
                 <option value="PRO">Repair pro offering services</option>
                 <option value="INSPECTOR">Home inspector or inspection company</option>
               </Select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Full name</label>
-              <Input required value={name} onChange={(e) => setName(e.target.value)} />
+              <label htmlFor="signup-name" className="mb-1 block text-sm font-medium text-gray-700">
+                Full name
+              </label>
+              <Input id="signup-name" required value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Email</label>
-              <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <label htmlFor="signup-email" className="mb-1 block text-sm font-medium text-gray-700">
+                Email
+              </label>
+              <Input id="signup-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Password</label>
+              <label htmlFor="signup-password" className="mb-1 block text-sm font-medium text-gray-700">
+                Password
+              </label>
               <Input
+                id="signup-password"
                 type="password"
                 required
                 minLength={8}
@@ -113,7 +126,7 @@ function SignupForm() {
               Log in
             </Link>
           </p>
-          <p className="mt-3 text-xs text-gray-400">
+          <p className="mt-3 text-xs text-gray-500">
             By creating an account, you agree to our{' '}
             <Link href="/terms" className="underline hover:text-gray-600">
               Terms of Service

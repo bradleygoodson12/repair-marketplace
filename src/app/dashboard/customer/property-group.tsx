@@ -46,7 +46,7 @@ export function PropertyGroup({
           <svg
             viewBox="0 0 20 20"
             fill="currentColor"
-            className={`h-5 w-5 flex-shrink-0 text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`}
+            className={`h-5 w-5 flex-shrink-0 text-gray-500 transition-transform ${expanded ? 'rotate-180' : ''}`}
           >
             <path
               fillRule="evenodd"

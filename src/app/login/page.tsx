@@ -61,17 +61,22 @@ function LoginForm() {
           <h1 className="mb-6 text-2xl font-bold text-gray-900">Log in</h1>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Email</label>
-              <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <label htmlFor="login-email" className="mb-1 block text-sm font-medium text-gray-700">
+                Email
+              </label>
+              <Input id="login-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label className="block text-sm font-medium text-gray-700">Password</label>
+                <label htmlFor="login-password" className="block text-sm font-medium text-gray-700">
+                  Password
+                </label>
                 <Link href="/forgot-password" className="text-xs font-medium text-brand-600 hover:underline">
                   Forgot password?
                 </Link>
               </div>
               <Input
+                id="login-password"
                 type="password"
                 required
                 value={password}
@@ -105,7 +110,7 @@ function LoginForm() {
               Sign up
             </Link>
           </p>
-          <p className="mt-2 text-xs text-gray-400">
+          <p className="mt-2 text-xs text-gray-500">
             Seeded demo logins: customer@example.com / jamie.pro@example.com — password123
           </p>
         </CardContent>

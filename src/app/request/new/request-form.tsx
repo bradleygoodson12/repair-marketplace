@@ -151,7 +151,9 @@ export function RequestForm({
       )}
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className="block text-sm font-medium text-gray-700">Service category</label>
+          <label htmlFor="request-category" className="block text-sm font-medium text-gray-700">
+            Service category
+          </label>
           <button
             type="button"
             onClick={handleSuggestCategory}
@@ -161,7 +163,7 @@ export function RequestForm({
             {suggesting ? 'Thinking…' : "Not sure? Suggest one from my description"}
           </button>
         </div>
-        <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
+        <Select id="request-category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -171,8 +173,11 @@ export function RequestForm({
         {suggestError && <p className="mt-1 text-xs text-red-600">{suggestError}</p>}
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Job title</label>
+        <label htmlFor="request-title" className="mb-1 block text-sm font-medium text-gray-700">
+          Job title
+        </label>
         <Input
+          id="request-title"
           required
           placeholder="e.g. Refrigerator not cooling"
           value={title}
@@ -180,8 +185,11 @@ export function RequestForm({
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Describe the problem</label>
+        <label htmlFor="request-description" className="mb-1 block text-sm font-medium text-gray-700">
+          Describe the problem
+        </label>
         <Textarea
+          id="request-description"
           required
           rows={4}
           placeholder="What's wrong, and any details that would help a pro quote accurately"
@@ -190,16 +198,26 @@ export function RequestForm({
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Photos (optional)</label>
+        <span className="mb-1 block text-sm font-medium text-gray-700">Photos (optional)</span>
         <PhotoUploader value={photoUrls} onChange={setPhotoUrls} />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Preferred date</label>
-        <Input type="date" value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)} />
+        <label htmlFor="request-preferred-date" className="mb-1 block text-sm font-medium text-gray-700">
+          Preferred date
+        </label>
+        <Input
+          id="request-preferred-date"
+          type="date"
+          value={preferredDate}
+          onChange={(e) => setPreferredDate(e.target.value)}
+        />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Your phone number</label>
+        <label htmlFor="request-phone" className="mb-1 block text-sm font-medium text-gray-700">
+          Your phone number
+        </label>
         <Input
+          id="request-phone"
           type="tel"
           required
           placeholder="For the pro to reach you once they're hired"
@@ -223,6 +241,7 @@ export function RequestForm({
             <div key={i} className="flex gap-2">
               <Input
                 type="email"
+                aria-label={`Additional quote recipient email ${i + 1}`}
                 placeholder="name@example.com"
                 value={value}
                 onChange={(e) =>
@@ -233,7 +252,7 @@ export function RequestForm({
                 <button
                   type="button"
                   onClick={() => setCcEmails((prev) => prev.filter((_, idx) => idx !== i))}
-                  className="px-2 text-sm text-gray-400 hover:text-gray-600"
+                  className="px-2 text-sm text-gray-500 hover:text-gray-600"
                 >
                   Remove
                 </button>
@@ -265,17 +284,23 @@ export function RequestForm({
         {postedAsAgent && (
           <div className="mt-3 flex flex-col gap-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Client name</label>
-              <Input value={clientName} onChange={(e) => setClientName(e.target.value)} />
+              <label htmlFor="client-name" className="mb-1 block text-sm font-medium text-gray-700">
+                Client name
+              </label>
+              <Input id="client-name" value={clientName} onChange={(e) => setClientName(e.target.value)} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Client email</label>
-                <Input type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} />
+                <label htmlFor="client-email" className="mb-1 block text-sm font-medium text-gray-700">
+                  Client email
+                </label>
+                <Input id="client-email" type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Client phone</label>
-                <Input type="tel" value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} />
+                <label htmlFor="client-phone" className="mb-1 block text-sm font-medium text-gray-700">
+                  Client phone
+                </label>
+                <Input id="client-phone" type="tel" value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} />
               </div>
             </div>
             <p className="text-xs text-gray-500">
@@ -301,8 +326,11 @@ export function RequestForm({
         </div>
       )}
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Street address</label>
+        <label htmlFor="request-address" className="mb-1 block text-sm font-medium text-gray-700">
+          Street address
+        </label>
         <AddressAutocompleteInput
+          id="request-address"
           value={addressLine1}
           onChange={setAddressLine1}
           onSelect={(address) => {
@@ -315,16 +343,22 @@ export function RequestForm({
       </div>
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">City</label>
-          <Input required value={city} onChange={(e) => setCity(e.target.value)} />
+          <label htmlFor="request-city" className="mb-1 block text-sm font-medium text-gray-700">
+            City
+          </label>
+          <Input id="request-city" required value={city} onChange={(e) => setCity(e.target.value)} />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">State</label>
-          <Input required value={state} onChange={(e) => setState(e.target.value)} />
+          <label htmlFor="request-state" className="mb-1 block text-sm font-medium text-gray-700">
+            State
+          </label>
+          <Input id="request-state" required value={state} onChange={(e) => setState(e.target.value)} />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Zip</label>
-          <Input required value={zip} onChange={(e) => setZip(e.target.value)} />
+          <label htmlFor="request-zip" className="mb-1 block text-sm font-medium text-gray-700">
+            Zip
+          </label>
+          <Input id="request-zip" required value={zip} onChange={(e) => setZip(e.target.value)} />
         </div>
       </div>
 

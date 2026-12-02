@@ -40,7 +40,7 @@ export default async function AdminReportsPage() {
                     <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
                       {REASON_LABELS[r.reason] ?? r.reason}
                     </span>
-                    <span className="text-xs text-gray-400">{r.status}</span>
+                    <span className="text-xs text-gray-500">{r.status}</span>
                   </div>
                   <p className="text-sm text-gray-900">
                     {r.targetUser && (
@@ -59,7 +59,7 @@ export default async function AdminReportsPage() {
                     )}
                   </p>
                   {r.details && <p className="mt-1 text-sm text-gray-600">"{r.details}"</p>}
-                  <p className="mt-1 text-xs text-gray-400">
+                  <p className="mt-1 text-xs text-gray-500">
                     Filed by {r.reporter.name} ({r.reporter.email}) · {formatDate(r.createdAt)}
                   </p>
                 </div>

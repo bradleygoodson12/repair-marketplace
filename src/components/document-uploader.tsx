@@ -46,7 +46,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
         ) : (
           <>
             <span className="text-sm font-medium text-gray-700">Click to upload a PDF</span>
-            <span className="text-xs text-gray-400">Inspection report or repair addendum, up to 4MB</span>
+            <span className="text-xs text-gray-500">Inspection report or repair addendum, up to 4MB</span>
           </>
         )}
         <input

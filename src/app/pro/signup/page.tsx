@@ -48,7 +48,7 @@ export default function ProSignupLandingPage() {
                 <span className="mb-4 flex h-9 w-9 items-center justify-center rounded-full bg-gray-950 text-sm font-bold text-brand-400">
                   {i + 1}
                 </span>
-                <h3 className="mb-1.5 font-semibold text-gray-900">{s.title}</h3>
+                <h2 className="mb-1.5 font-semibold text-gray-900">{s.title}</h2>
                 <p className="text-sm text-gray-600">{s.body}</p>
               </CardContent>
             </Card>

@@ -115,7 +115,7 @@ export function LeadCard({
                   type="button"
                   disabled={declining}
                   onClick={handleDecline}
-                  className="text-sm font-medium text-gray-400 hover:text-gray-600 disabled:opacity-50"
+                  className="text-sm font-medium text-gray-500 hover:text-gray-600 disabled:opacity-50"
                 >
                   {declining ? 'Declining…' : 'Not interested'}
                 </button>

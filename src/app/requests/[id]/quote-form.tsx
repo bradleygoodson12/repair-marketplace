@@ -100,8 +100,10 @@ export function QuoteForm({
       )}
       {templates.length > 0 && (
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Use a quick-quote template</label>
-          <Select defaultValue="" onChange={(e) => e.target.value && applyTemplate(e.target.value)}>
+          <label htmlFor="quote-template" className="mb-1 block text-sm font-medium text-gray-700">
+            Use a quick-quote template
+          </label>
+          <Select id="quote-template" defaultValue="" onChange={(e) => e.target.value && applyTemplate(e.target.value)}>
             <option value="">Choose one to fill the form below…</option>
             {templates.map((t) => (
               <option key={t.id} value={t.id}>
@@ -112,7 +114,7 @@ export function QuoteForm({
         </div>
       )}
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">How are you pricing this?</label>
+        <span className="mb-1 block text-sm font-medium text-gray-700">How are you pricing this?</span>
         <div className="flex flex-wrap gap-4 text-sm text-gray-700">
           <label className="flex items-center gap-1.5">
             <input type="radio" checked={priceMode === 'exact'} onChange={() => setPriceMode('exact')} />
@@ -134,10 +136,11 @@ export function QuoteForm({
       </div>
       <div className={priceMode === 'range' ? 'grid grid-cols-2 gap-3' : undefined}>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="quote-price" className="mb-1 block text-sm font-medium text-gray-700">
             {priceMode === 'range' ? 'Low end ($)' : 'Your price ($)'}
           </label>
           <Input
+            id="quote-price"
             type="number"
             min="1"
             step="0.01"
@@ -148,8 +151,11 @@ export function QuoteForm({
         </div>
         {priceMode === 'range' && (
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">High end ($)</label>
+            <label htmlFor="quote-price-max" className="mb-1 block text-sm font-medium text-gray-700">
+              High end ($)
+            </label>
             <Input
+              id="quote-price-max"
               type="number"
               min="1"
               step="0.01"
@@ -161,14 +167,24 @@ export function QuoteForm({
         )}
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Estimated duration (days)</label>
-        <Input type="number" min="1" value={durationDays} onChange={(e) => setDurationDays(e.target.value)} />
+        <label htmlFor="quote-duration" className="mb-1 block text-sm font-medium text-gray-700">
+          Estimated duration (days)
+        </label>
+        <Input
+          id="quote-duration"
+          type="number"
+          min="1"
+          value={durationDays}
+          onChange={(e) => setDurationDays(e.target.value)}
+        />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Message to customer</label>
-        <Textarea required rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
+        <label htmlFor="quote-message" className="mb-1 block text-sm font-medium text-gray-700">
+          Message to customer
+        </label>
+        <Textarea id="quote-message" required rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
         {defaultMessage && (
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="mt-1 text-xs text-gray-500">
             Pre-filled from your quote defaults — edit it for this job, or{' '}
             <Link href="/dashboard/pro" className="underline hover:text-gray-600">
               update your default

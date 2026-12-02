@@ -60,23 +60,33 @@ export function AccountProfileForm({
       <CardContent>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold text-gray-900">Your profile</h2>
-          <button type="button" onClick={() => setEditing(false)} className="text-sm text-gray-400 hover:text-gray-600">
+          <button type="button" onClick={() => setEditing(false)} className="text-sm text-gray-500 hover:text-gray-600">
             Close
           </button>
         </div>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Profile photo (optional)</label>
+            <span className="mb-1 block text-sm font-medium text-gray-700">Profile photo (optional)</span>
             <PhotoUploader value={photoUrls} onChange={setPhotoUrls} max={1} />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Email</label>
-            <Input value={email} disabled className="bg-gray-50 text-gray-500" />
-            <p className="mt-1 text-xs text-gray-400">Contact support to change the email on your account.</p>
+            <label htmlFor="account-email" className="mb-1 block text-sm font-medium text-gray-700">
+              Email
+            </label>
+            <Input id="account-email" value={email} disabled className="bg-gray-50 text-gray-500" />
+            <p className="mt-1 text-xs text-gray-500">Contact support to change the email on your account.</p>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Phone (optional)</label>
-            <Input type="tel" placeholder="(555) 123-4567" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <label htmlFor="account-phone" className="mb-1 block text-sm font-medium text-gray-700">
+              Phone (optional)
+            </label>
+            <Input
+              id="account-phone"
+              type="tel"
+              placeholder="(555) 123-4567"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <Button type="submit" disabled={loading} className="w-fit">

@@ -19,7 +19,7 @@ export function AdminNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex gap-6 text-sm font-medium">
+    <nav aria-label="Admin" className="flex gap-6 text-sm font-medium">
       {links.map((link) => {
         const active = link.href === '/admin' ? pathname === '/admin' : pathname.startsWith(link.href);
         return (

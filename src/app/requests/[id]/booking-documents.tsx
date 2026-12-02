@@ -38,7 +38,7 @@ export function BookingDocuments({
     <div className="flex flex-col gap-3">
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Invoices</label>
+        <span className="mb-1 block text-xs font-medium text-gray-700">Invoices</span>
         <MultiFileUploader
           value={invoiceUrls}
           onChange={(urls) => {
@@ -49,7 +49,7 @@ export function BookingDocuments({
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Warranties</label>
+        <span className="mb-1 block text-xs font-medium text-gray-700">Warranties</span>
         <MultiFileUploader
           value={warrantyUrls}
           onChange={(urls) => {

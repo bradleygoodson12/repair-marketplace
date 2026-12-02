@@ -25,7 +25,7 @@ export default async function AdminErrorsPage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-mono text-xs font-semibold text-gray-900">{e.source}</p>
-                  <p className="text-xs text-gray-400">{e.createdAt.toLocaleString('en-US')}</p>
+                  <p className="text-xs text-gray-500">{e.createdAt.toLocaleString('en-US')}</p>
                 </div>
                 {e.resolvedAt ? (
                   <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">
@@ -43,7 +43,7 @@ export default async function AdminErrorsPage() {
               )}
               {e.stack && (
                 <details>
-                  <summary className="cursor-pointer text-xs text-gray-400">Stack trace</summary>
+                  <summary className="cursor-pointer text-xs text-gray-500">Stack trace</summary>
                   <pre className="mt-1 overflow-x-auto rounded bg-gray-50 p-2 text-xs text-gray-500">{e.stack}</pre>
                 </details>
               )}

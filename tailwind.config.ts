@@ -13,9 +13,13 @@ const config: Config = {
           300: '#fadb5f',
           400: '#f7c948',
           500: '#f0b429', // primary gold
-          600: '#de911d',
-          700: '#b06f12',
-          800: '#8a5a10',
+          // 600/700/800 are darkened from the original hue-matched steps so
+          // text-brand-6/700/800 meet WCAG AA contrast (4.5:1+) on white —
+          // the originals (#de911d/#b06f12/#8a5a10) read as low as 2.57:1,
+          // which is why this scale exists separately from 500's button gold.
+          600: '#996413',
+          700: '#865711',
+          800: '#6f480e',
           900: '#754a12',
           950: '#432808',
         },

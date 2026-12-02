@@ -76,20 +76,31 @@ export default function InvitePage() {
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Who are you inviting?</label>
-                <Select value={role} onChange={(e) => setRole(e.target.value as 'CUSTOMER' | 'PRO' | 'INSPECTOR')}>
+                <label htmlFor="invite-role" className="mb-1 block text-sm font-medium text-gray-700">
+                  Who are you inviting?
+                </label>
+                <Select
+                  id="invite-role"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as 'CUSTOMER' | 'PRO' | 'INSPECTOR')}
+                >
                   <option value="PRO">A contractor / repair pro</option>
                   <option value="CUSTOMER">A real estate professional or homeowner</option>
                   <option value="INSPECTOR">A home inspector or inspection company</option>
                 </Select>
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Their name</label>
-                <Input required value={inviteeName} onChange={(e) => setInviteeName(e.target.value)} />
+                <label htmlFor="invitee-name" className="mb-1 block text-sm font-medium text-gray-700">
+                  Their name
+                </label>
+                <Input id="invitee-name" required value={inviteeName} onChange={(e) => setInviteeName(e.target.value)} />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Their email</label>
+                <label htmlFor="invitee-email" className="mb-1 block text-sm font-medium text-gray-700">
+                  Their email
+                </label>
                 <Input
+                  id="invitee-email"
                   type="email"
                   required
                   value={inviteeEmail}
@@ -97,20 +108,26 @@ export default function InvitePage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Their phone (optional)</label>
-                <Input type="tel" value={inviteePhone} onChange={(e) => setInviteePhone(e.target.value)} />
+                <label htmlFor="invitee-phone" className="mb-1 block text-sm font-medium text-gray-700">
+                  Their phone (optional)
+                </label>
+                <Input id="invitee-phone" type="tel" value={inviteePhone} onChange={(e) => setInviteePhone(e.target.value)} />
               </div>
               <hr className="border-gray-200" />
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Your name (optional)</label>
-                <Input value={inviterName} onChange={(e) => setInviterName(e.target.value)} />
-                <p className="mt-1 text-xs text-gray-400">
+                <label htmlFor="inviter-name" className="mb-1 block text-sm font-medium text-gray-700">
+                  Your name (optional)
+                </label>
+                <Input id="inviter-name" value={inviterName} onChange={(e) => setInviterName(e.target.value)} />
+                <p className="mt-1 text-xs text-gray-500">
                   Shown in the invite email, e.g. &quot;Jordan invited you to join Repair Bee.&quot;
                 </p>
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Your email (optional)</label>
-                <Input type="email" value={inviterEmail} onChange={(e) => setInviterEmail(e.target.value)} />
+                <label htmlFor="inviter-email" className="mb-1 block text-sm font-medium text-gray-700">
+                  Your email (optional)
+                </label>
+                <Input id="inviter-email" type="email" value={inviterEmail} onChange={(e) => setInviterEmail(e.target.value)} />
               </div>
               {error && <p className="text-sm text-red-600">{error}</p>}
               <Button type="submit" disabled={loading || !inviteeName.trim() || !inviteeEmail.trim()}>

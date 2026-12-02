@@ -102,7 +102,7 @@ export default async function ProJobHistoryPage({
                   </div>
                   <span className="text-sm font-medium text-gray-700">
                     {formatQuoteAmount(q.priceCents, q.priceMaxCents)}
-                    {q.isEstimate && <span className="ml-1 text-xs font-normal text-gray-400">(estimate)</span>}
+                    {q.isEstimate && <span className="ml-1 text-xs font-normal text-gray-500">(estimate)</span>}
                   </span>
                 </CardContent>
               </Card>

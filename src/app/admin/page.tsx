@@ -150,9 +150,9 @@ export default async function AdminOverviewPage() {
                 recentUsers.map((u) => (
                   <div key={u.id} className="flex items-center justify-between text-sm">
                     <span className="text-gray-900">
-                      {u.name} <span className="text-gray-400">({u.role.toLowerCase()})</span>
+                      {u.name} <span className="text-gray-500">({u.role.toLowerCase()})</span>
                     </span>
-                    <span className="text-gray-400">{formatDate(u.createdAt)}</span>
+                    <span className="text-gray-500">{formatDate(u.createdAt)}</span>
                   </div>
                 ))
               )}
@@ -173,7 +173,7 @@ export default async function AdminOverviewPage() {
                 pendingPros.map((p) => (
                   <div key={p.id} className="flex items-center justify-between text-sm">
                     <span className="truncate text-gray-900">{p.businessName}</span>
-                    <span className="flex-shrink-0 text-gray-400">{formatDate(p.createdAt)}</span>
+                    <span className="flex-shrink-0 text-gray-500">{formatDate(p.createdAt)}</span>
                   </div>
                 ))
               )}
@@ -200,7 +200,7 @@ export default async function AdminOverviewPage() {
                     <span className="truncate text-gray-900">
                       {r.category.icon} {r.title}
                     </span>
-                    <span className="flex-shrink-0 text-gray-400">{formatDate(r.createdAt)}</span>
+                    <span className="flex-shrink-0 text-gray-500">{formatDate(r.createdAt)}</span>
                   </Link>
                 ))
               )}

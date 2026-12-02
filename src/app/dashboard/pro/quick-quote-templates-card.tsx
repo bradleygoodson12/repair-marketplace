@@ -93,7 +93,7 @@ export function QuickQuoteTemplatesCard({ templates }: { templates: Template[] }
                   type="button"
                   onClick={() => handleDelete(t.id)}
                   disabled={deletingId === t.id}
-                  className="text-xs text-gray-400 hover:text-red-600 disabled:opacity-50"
+                  className="text-xs text-gray-500 hover:text-red-600 disabled:opacity-50"
                 >
                   {deletingId === t.id ? 'Removing…' : 'Remove'}
                 </button>
@@ -109,8 +109,11 @@ export function QuickQuoteTemplatesCard({ templates }: { templates: Template[] }
         ) : (
           <form onSubmit={handleAdd} className="flex flex-col gap-3 rounded-lg border border-gray-200 p-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-500">Label</label>
+              <label htmlFor="template-label" className="mb-1 block text-xs font-medium text-gray-500">
+                Label
+              </label>
               <Input
+                id="template-label"
                 required
                 placeholder="e.g. Faucet replacement"
                 value={label}
@@ -119,8 +122,11 @@ export function QuickQuoteTemplatesCard({ templates }: { templates: Template[] }
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Price ($)</label>
+                <label htmlFor="template-price" className="mb-1 block text-xs font-medium text-gray-500">
+                  Price ($)
+                </label>
                 <Input
+                  id="template-price"
                   type="number"
                   min="1"
                   step="0.01"
@@ -130,13 +136,23 @@ export function QuickQuoteTemplatesCard({ templates }: { templates: Template[] }
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-500">Duration (days)</label>
-                <Input type="number" min="1" value={duration} onChange={(e) => setDuration(e.target.value)} />
+                <label htmlFor="template-duration" className="mb-1 block text-xs font-medium text-gray-500">
+                  Duration (days)
+                </label>
+                <Input
+                  id="template-duration"
+                  type="number"
+                  min="1"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                />
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-500">Message (optional)</label>
-              <Textarea rows={2} value={message} onChange={(e) => setMessage(e.target.value)} />
+              <label htmlFor="template-message" className="mb-1 block text-xs font-medium text-gray-500">
+                Message (optional)
+              </label>
+              <Textarea id="template-message" rows={2} value={message} onChange={(e) => setMessage(e.target.value)} />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <div className="flex gap-2">

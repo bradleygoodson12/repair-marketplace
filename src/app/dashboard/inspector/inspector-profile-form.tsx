@@ -59,20 +59,26 @@ export function InspectorProfileForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Company name</label>
-        <Input required value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
+        <label htmlFor="inspector-company-name" className="mb-1 block text-sm font-medium text-gray-700">
+          Company name
+        </label>
+        <Input id="inspector-company-name" required value={companyName} onChange={(e) => setCompanyName(e.target.value)} />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Company logo (optional)</label>
+        <span className="mb-1 block text-sm font-medium text-gray-700">Company logo (optional)</span>
         <LogoUploader value={logoUrl} onChange={setLogoUrl} />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Contact name (optional)</label>
-        <Input value={contactName} onChange={(e) => setContactName(e.target.value)} />
+        <label htmlFor="inspector-contact-name" className="mb-1 block text-sm font-medium text-gray-700">
+          Contact name (optional)
+        </label>
+        <Input id="inspector-contact-name" value={contactName} onChange={(e) => setContactName(e.target.value)} />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Phone (optional)</label>
-        <Input type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+        <label htmlFor="inspector-contact-phone" className="mb-1 block text-sm font-medium text-gray-700">
+          Phone (optional)
+        </label>
+        <Input id="inspector-contact-phone" type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
       </div>
       {isFirstTimeSetup && (
         <label className="flex items-start gap-2 text-sm text-gray-700">

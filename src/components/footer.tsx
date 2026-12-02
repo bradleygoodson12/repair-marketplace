@@ -42,7 +42,7 @@ export function Footer() {
           </div>
           {columns.map((col) => (
             <div key={col.title}>
-              <h3 className="mb-3 text-sm font-semibold text-white">{col.title}</h3>
+              <h2 className="mb-3 text-sm font-semibold text-white">{col.title}</h2>
               <ul className="flex flex-col gap-2">
                 {col.links.map((link) => (
                   <li key={link.label}>
@@ -55,7 +55,7 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <div className="mt-10 border-t border-gray-900 pt-6 text-xs text-gray-500">
+        <div className="mt-10 border-t border-gray-900 pt-6 text-xs text-gray-400">
           © {new Date().getFullYear()} Repair Bee. All rights reserved.
         </div>
       </div>

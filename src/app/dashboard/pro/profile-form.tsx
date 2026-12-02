@@ -135,21 +135,28 @@ export function ProProfileForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div id="profile-photo" className="scroll-mt-20">
-        <label className="mb-1 block text-sm font-medium text-gray-700">Business photo (optional)</label>
+        <span className="mb-1 block text-sm font-medium text-gray-700">Business photo (optional)</span>
         <PhotoUploader value={photoUrls} onChange={setPhotoUrls} max={1} />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Business name</label>
-        <Input required value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
+        <label htmlFor="pro-business-name" className="mb-1 block text-sm font-medium text-gray-700">
+          Business name
+        </label>
+        <Input id="pro-business-name" required value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-gray-700">Bio</label>
-        <Textarea required rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
+        <label htmlFor="pro-bio" className="mb-1 block text-sm font-medium text-gray-700">
+          Bio
+        </label>
+        <Textarea id="pro-bio" required rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Years experience</label>
+          <label htmlFor="pro-years-experience" className="mb-1 block text-sm font-medium text-gray-700">
+            Years experience
+          </label>
           <Input
+            id="pro-years-experience"
             type="number"
             min="0"
             required
@@ -158,18 +165,25 @@ export function ProProfileForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Hourly rate ($)</label>
-          <Input type="number" min="0" value={hourlyRate} onChange={(e) => setHourlyRate(e.target.value)} />
+          <label htmlFor="pro-hourly-rate" className="mb-1 block text-sm font-medium text-gray-700">
+            Hourly rate ($)
+          </label>
+          <Input id="pro-hourly-rate" type="number" min="0" value={hourlyRate} onChange={(e) => setHourlyRate(e.target.value)} />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Service zip code</label>
-          <Input required value={serviceZip} onChange={(e) => setServiceZip(e.target.value)} />
+          <label htmlFor="pro-service-zip" className="mb-1 block text-sm font-medium text-gray-700">
+            Service zip code
+          </label>
+          <Input id="pro-service-zip" required value={serviceZip} onChange={(e) => setServiceZip(e.target.value)} />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Service radius (miles)</label>
+          <label htmlFor="pro-service-radius" className="mb-1 block text-sm font-medium text-gray-700">
+            Service radius (miles)
+          </label>
           <Input
+            id="pro-service-radius"
             type="number"
             min="1"
             required
@@ -180,7 +194,7 @@ export function ProProfileForm({
       </div>
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className="block text-sm font-medium text-gray-700">Service categories</label>
+          <span className="block text-sm font-medium text-gray-700">Service categories</span>
           <span className="text-xs font-medium text-gray-500">{categoryIds.length} selected</span>
         </div>
         <p className="mb-2 text-xs text-gray-500">
@@ -199,7 +213,7 @@ export function ProProfileForm({
               return (
                 <span
                   key={c.id}
-                  className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-sm text-gray-400"
+                  className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-sm text-gray-500"
                 >
                   {c.name} · Full
                   {isWaitlisted ? (
@@ -234,7 +248,7 @@ export function ProProfileForm({
         </div>
       </div>
       <div id="license-insurance" className="scroll-mt-20 rounded-lg border border-gray-200 p-4">
-        <label className="mb-1 block text-sm font-medium text-gray-700">License &amp; insurance</label>
+        <span className="mb-1 block text-sm font-medium text-gray-700">License &amp; insurance</span>
         <p className="mb-3 text-xs text-gray-500">
           Many trades (plumbing, electrical, HVAC, etc.) require a state license — requirements vary by state, so
           check your own state's rules. These are self-reported and shown on your public profile; Repair Bee
@@ -261,15 +275,18 @@ export function ProProfileForm({
           </label>
         </div>
         <div className="mt-3">
-          <label className="mb-1 block text-sm font-medium text-gray-700">License number (optional)</label>
+          <label htmlFor="pro-license-number" className="mb-1 block text-sm font-medium text-gray-700">
+            License number (optional)
+          </label>
           <Input
+            id="pro-license-number"
             placeholder="e.g. SC-HVAC-10234"
             value={licenseNumber}
             onChange={(e) => setLicenseNumber(e.target.value)}
           />
         </div>
         <div className="mt-3">
-          <label className="mb-1 block text-sm font-medium text-gray-700">Supporting documents (optional)</label>
+          <span className="mb-1 block text-sm font-medium text-gray-700">Supporting documents (optional)</span>
           <p className="mb-2 text-xs text-gray-500">
             License copy, certificate of insurance, etc. — for our team to spot-check, never shown publicly.
           </p>
@@ -277,7 +294,7 @@ export function ProProfileForm({
         </div>
       </div>
       <div id="portfolio-photos" className="scroll-mt-20">
-        <label className="mb-1 block text-sm font-medium text-gray-700">Portfolio photos (optional)</label>
+        <span className="mb-1 block text-sm font-medium text-gray-700">Portfolio photos (optional)</span>
         <p className="mb-2 text-xs text-gray-500">
           {initialValues
             ? 'Show customers examples of your past work.'

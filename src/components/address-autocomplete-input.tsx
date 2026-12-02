@@ -24,11 +24,13 @@ export function AddressAutocompleteInput({
   onChange,
   onSelect,
   placeholder = 'Start typing an address…',
+  id,
 }: {
   value: string;
   onChange: (value: string) => void;
   onSelect: (address: ParsedAddress) => void;
   placeholder?: string;
+  id?: string;
 }) {
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [open, setOpen] = useState(false);
@@ -80,6 +82,7 @@ export function AddressAutocompleteInput({
   return (
     <div className="relative" ref={containerRef}>
       <Input
+        id={id}
         required
         value={value}
         placeholder={placeholder}
@@ -87,7 +90,7 @@ export function AddressAutocompleteInput({
         onFocus={() => predictions.length > 0 && setOpen(true)}
         autoComplete="off"
       />
-      {loadingDetails && <p className="mt-1 text-xs text-gray-400">Filling in address details…</p>}
+      {loadingDetails && <p className="mt-1 text-xs text-gray-500">Filling in address details…</p>}
       {open && predictions.length > 0 && (
         <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
           {predictions.map((p) => (

@@ -75,8 +75,11 @@ function ResetPasswordForm() {
       <h1 className="mb-6 text-2xl font-bold text-gray-900">Choose a new password</h1>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">New password</label>
+          <label htmlFor="reset-password" className="mb-1 block text-sm font-medium text-gray-700">
+            New password
+          </label>
           <Input
+            id="reset-password"
             type="password"
             required
             minLength={8}
@@ -85,8 +88,11 @@ function ResetPasswordForm() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Confirm new password</label>
+          <label htmlFor="reset-password-confirm" className="mb-1 block text-sm font-medium text-gray-700">
+            Confirm new password
+          </label>
           <Input
+            id="reset-password-confirm"
             type="password"
             required
             minLength={8}

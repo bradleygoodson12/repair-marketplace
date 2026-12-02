@@ -74,16 +74,33 @@ export function CreateProProfileForm({
       <p className="text-sm font-semibold text-gray-900">Set up pro profile</p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Business name</label>
-          <Input required value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Service zip</label>
-          <Input required value={serviceZip} onChange={(e) => setServiceZip(e.target.value)} />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-gray-700">Service radius (miles)</label>
+          <label htmlFor={`create-pro-business-name-${userId}`} className="mb-1 block text-xs font-medium text-gray-700">
+            Business name
+          </label>
           <Input
+            id={`create-pro-business-name-${userId}`}
+            required
+            value={businessName}
+            onChange={(e) => setBusinessName(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor={`create-pro-service-zip-${userId}`} className="mb-1 block text-xs font-medium text-gray-700">
+            Service zip
+          </label>
+          <Input
+            id={`create-pro-service-zip-${userId}`}
+            required
+            value={serviceZip}
+            onChange={(e) => setServiceZip(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor={`create-pro-service-radius-${userId}`} className="mb-1 block text-xs font-medium text-gray-700">
+            Service radius (miles)
+          </label>
+          <Input
+            id={`create-pro-service-radius-${userId}`}
             type="number"
             min="1"
             required
@@ -93,7 +110,7 @@ export function CreateProProfileForm({
         </div>
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-gray-700">Categories</label>
+        <span className="mb-1 block text-xs font-medium text-gray-700">Categories</span>
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => {
             const selected = categoryIds.includes(c.id);
@@ -120,7 +137,7 @@ export function CreateProProfileForm({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-xs text-gray-400 hover:text-gray-600"
+          className="text-xs text-gray-500 hover:text-gray-600"
         >
           Cancel
         </button>

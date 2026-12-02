@@ -203,9 +203,9 @@ export function ReviewForm({
               }}
             />
             <div className="grid grid-cols-3 gap-3">
-              <Input placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
-              <Input placeholder="State" value={state} onChange={(e) => setState(e.target.value)} />
-              <Input placeholder="Zip" value={zip} onChange={(e) => setZip(e.target.value)} />
+              <Input aria-label="City" placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
+              <Input aria-label="State" placeholder="State" value={state} onChange={(e) => setState(e.target.value)} />
+              <Input aria-label="Zip" placeholder="Zip" value={zip} onChange={(e) => setZip(e.target.value)} />
             </div>
           </div>
         </CardContent>
@@ -243,18 +243,24 @@ export function ReviewForm({
                 <div className="flex-1">
                   <Input
                     className="mb-2 font-medium"
+                    aria-label="Item title"
                     placeholder="Item title"
                     value={item.title}
                     onChange={(e) => updateItem(item.id, { title: e.target.value })}
                   />
                   <Textarea
                     rows={2}
+                    aria-label="Describe the repair needed"
                     placeholder="Describe the repair needed"
                     value={item.description}
                     onChange={(e) => updateItem(item.id, { description: e.target.value })}
                   />
                   <div className="mt-2 w-56">
-                    <Select value={item.categoryId} onChange={(e) => updateItem(item.id, { categoryId: e.target.value })}>
+                    <Select
+                      aria-label="Service category"
+                      value={item.categoryId}
+                      onChange={(e) => updateItem(item.id, { categoryId: e.target.value })}
+                    >
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
@@ -263,9 +269,9 @@ export function ReviewForm({
                     </Select>
                   </div>
                   <div className="mt-3">
-                    <label className="mb-1 block text-xs font-medium text-gray-500">
+                    <span className="mb-1 block text-xs font-medium text-gray-500">
                       Photo of this item (optional)
-                    </label>
+                    </span>
                     <MultiFileUploader
                       value={item.photoUrls}
                       onChange={(urls) => updateItem(item.id, { photoUrls: urls })}
@@ -287,8 +293,15 @@ export function ReviewForm({
             Applies to every request below — gives pros useful context without asking for it per item.
           </p>
           <div className="max-w-xs">
-            <label className="mb-1 block text-xs font-medium text-gray-500">Preferred date</label>
-            <Input type="date" value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)} />
+            <label htmlFor="upload-preferred-date" className="mb-1 block text-xs font-medium text-gray-500">
+              Preferred date
+            </label>
+            <Input
+              id="upload-preferred-date"
+              type="date"
+              value={preferredDate}
+              onChange={(e) => setPreferredDate(e.target.value)}
+            />
           </div>
         </CardContent>
       </Card>
@@ -300,7 +313,7 @@ export function ReviewForm({
             Only shared with a pro once you accept their quote — never before.
           </p>
           <div className="max-w-xs">
-            <Input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Input aria-label="Your phone number" type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
         </CardContent>
       </Card>
@@ -317,6 +330,7 @@ export function ReviewForm({
               <div key={i} className="flex max-w-sm gap-2">
                 <Input
                   type="email"
+                  aria-label={`Additional quote recipient email ${i + 1}`}
                   placeholder="name@example.com"
                   value={value}
                   onChange={(e) => setCcEmails((prev) => prev.map((v, idx) => (idx === i ? e.target.value : v)))}
@@ -325,7 +339,7 @@ export function ReviewForm({
                   <button
                     type="button"
                     onClick={() => setCcEmails((prev) => prev.filter((_, idx) => idx !== i))}
-                    className="px-2 text-sm text-gray-400 hover:text-gray-600"
+                    className="px-2 text-sm text-gray-500 hover:text-gray-600"
                   >
                     Remove
                   </button>

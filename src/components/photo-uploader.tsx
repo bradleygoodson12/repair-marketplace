@@ -76,7 +76,7 @@ export function PhotoUploader({ value, onChange, max: MAX_PHOTOS = 5 }: PhotoUpl
         )}
       </div>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      <p className="mt-2 text-xs text-gray-400">Up to {MAX_PHOTOS} photos, 4MB each.</p>
+      <p className="mt-2 text-xs text-gray-500">Up to {MAX_PHOTOS} photos, 4MB each.</p>
     </div>
   );
 }

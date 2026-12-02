@@ -72,7 +72,7 @@ export function LogoUploader({ value, onChange }: LogoUploaderProps) {
         )}
       </div>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      <p className="mt-2 text-xs text-gray-400">Shown on your referral page. Optional, 4MB max.</p>
+      <p className="mt-2 text-xs text-gray-500">Shown on your referral page. Optional, 4MB max.</p>
     </div>
   );
 }

@@ -42,7 +42,7 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-8 text-sm font-medium text-gray-300 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-8 text-sm font-medium text-gray-300 md:flex">
           {topNavLinks.map((link) => (
             <Link key={link.href} href={link.href} className="transition-colors hover:text-white">
               {link.label}
@@ -88,7 +88,7 @@ export function Navbar() {
 
       {menuOpen && (
         <div className="border-t border-gray-900 px-4 py-4 md:hidden">
-          <nav className="flex flex-col gap-1 text-sm font-medium text-gray-300">
+          <nav aria-label="Mobile" className="flex flex-col gap-1 text-sm font-medium text-gray-300">
             {navLinks.map((link) => (
               <Link
                 key={link.href}

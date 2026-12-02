@@ -99,7 +99,7 @@ export function PortfolioPhotoUploader({ value, onChange, max: MAX_PHOTOS = 12 }
         )}
       </div>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      <p className="mt-2 text-xs text-gray-400">
+      <p className="mt-2 text-xs text-gray-500">
         {value.length}/{MAX_PHOTOS} photos added, 4MB each.
       </p>
     </div>

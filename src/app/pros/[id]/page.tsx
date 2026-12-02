@@ -135,7 +135,7 @@ export default async function ProProfilePage({ params }: { params: Promise<{ id:
             {pro.licenseNumber && <span>License #{pro.licenseNumber}</span>}
           </div>
           {(pro.isLicensed || pro.isInsured) && (
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500">
               Licensed and insured status is self-reported by the pro and not verified by Repair Bee. It is the
               client's sole responsibility to verify a pro's licensing and insurance before hiring.
             </p>
@@ -198,7 +198,7 @@ export default async function ProProfilePage({ params }: { params: Promise<{ id:
               <CardContent>
                 <div className="mb-1 flex items-center justify-between">
                   <span className="font-medium text-gray-900">{r.customer.name}</span>
-                  <span className="text-xs text-gray-400">{formatDate(r.createdAt)}</span>
+                  <span className="text-xs text-gray-500">{formatDate(r.createdAt)}</span>
                 </div>
                 <StarRating rating={r.rating} />
                 {r.comment && <p className="mt-2 text-sm text-gray-600">{r.comment}</p>}

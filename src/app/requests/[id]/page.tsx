@@ -251,7 +251,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                   <div className="mb-3 flex flex-col gap-3">
                     {request.booking.updates.map((u) => (
                       <div key={u.id} className="rounded-lg bg-gray-50 p-3">
-                        <p className="mb-1 text-xs text-gray-400">{formatDate(u.createdAt)}</p>
+                        <p className="mb-1 text-xs text-gray-500">{formatDate(u.createdAt)}</p>
                         <p className="whitespace-pre-wrap text-sm text-gray-700">{u.note}</p>
                         {u.photoUrls.length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-3">
@@ -293,7 +293,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                         return (
                           <div key={co.id} className="rounded-lg bg-gray-50 p-3">
                             <div className="mb-1 flex items-center justify-between">
-                              <span className="text-xs text-gray-400">{formatDate(co.createdAt)}</span>
+                              <span className="text-xs text-gray-500">{formatDate(co.createdAt)}</span>
                               <Badge status={isHidden ? 'PENDING' : co.status} />
                             </div>
                             <p className="whitespace-pre-wrap text-sm text-gray-700">{co.description}</p>

@@ -55,8 +55,11 @@ export function QuoteDefaultsForm({
         </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Default message to customers</label>
+            <label htmlFor="quote-default-message" className="mb-1 block text-sm font-medium text-gray-700">
+              Default message to customers
+            </label>
             <Textarea
+              id="quote-default-message"
               rows={3}
               placeholder="e.g. Thanks for reaching out — I can usually get to jobs like this within a few days. Happy to answer any questions before you decide."
               value={message}
@@ -64,8 +67,11 @@ export function QuoteDefaultsForm({
             />
           </div>
           <div className="w-48">
-            <label className="mb-1 block text-sm font-medium text-gray-700">Typical duration (days)</label>
+            <label htmlFor="quote-default-duration" className="mb-1 block text-sm font-medium text-gray-700">
+              Typical duration (days)
+            </label>
             <Input
+              id="quote-default-duration"
               type="number"
               min="1"
               value={durationDays}

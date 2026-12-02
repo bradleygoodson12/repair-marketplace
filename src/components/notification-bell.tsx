@@ -103,7 +103,7 @@ export function NotificationBell() {
           </div>
           <div className="max-h-96 overflow-y-auto">
             {notifications.length === 0 ? (
-              <p className="px-3 py-6 text-center text-sm text-gray-400">No notifications yet.</p>
+              <p className="px-3 py-6 text-center text-sm text-gray-500">No notifications yet.</p>
             ) : (
               notifications.map((n) => (
                 <button

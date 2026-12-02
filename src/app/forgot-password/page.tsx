@@ -50,8 +50,16 @@ export default function ForgotPasswordPage() {
               </p>
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">Email</label>
-                  <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <label htmlFor="forgot-email" className="mb-1 block text-sm font-medium text-gray-700">
+                    Email
+                  </label>
+                  <Input
+                    id="forgot-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
                 </div>
                 <Button type="submit" disabled={loading}>
                   {loading ? 'Sending…' : 'Send reset link'}

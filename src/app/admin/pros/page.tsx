@@ -60,7 +60,7 @@ export default async function AdminProsPage() {
                     {' · '}
                     {pro.billingMode === 'SUBSCRIPTION' ? `Subscription (${pro.subscriptionStatus})` : 'Pay per quote'}
                   </p>
-                  <p className="mt-0.5 text-xs text-gray-400">
+                  <p className="mt-0.5 text-xs text-gray-500">
                     Licensed and insured status are self-reported by the pro, not verified by Repair Bee.
                   </p>
                   <div className="mt-1">

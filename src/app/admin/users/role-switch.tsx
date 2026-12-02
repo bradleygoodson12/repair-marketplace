@@ -42,6 +42,7 @@ export function RoleSwitch({ userId, role }: { userId: string; role: AccountRole
   return (
     <div className="flex items-center gap-1.5">
       <Select
+        aria-label="Account role"
         value={selected}
         onChange={(e) => setSelected(e.target.value as AccountRole)}
         className="h-8 py-1 text-xs"

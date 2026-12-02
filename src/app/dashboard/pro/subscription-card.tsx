@@ -115,7 +115,7 @@ export function SubscriptionCard({
           </p>
           {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
           {isActive && (
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-xs text-gray-500">
               Prefer to pay per quote instead? Cancel your subscription from billing first.
             </p>
           )}
@@ -134,7 +134,7 @@ export function SubscriptionCard({
                 type="button"
                 onClick={switchToPayPerQuote}
                 disabled={loading}
-                className="text-xs text-gray-400 hover:text-gray-600 hover:underline"
+                className="text-xs text-gray-500 hover:text-gray-600 hover:underline"
               >
                 Or switch to pay-per-quote
               </button>

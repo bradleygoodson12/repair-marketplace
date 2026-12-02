@@ -73,7 +73,7 @@ export function ReviewReplySection({ reviewId, businessName, proReply, proReplyA
       <div className="mt-3 rounded-lg bg-gray-50 p-3 text-sm">
         <div className="mb-1 flex items-center justify-between">
           <span className="font-medium text-gray-900">Response from {businessName}</span>
-          {proReplyAt && <span className="text-xs text-gray-400">{formatDate(proReplyAt)}</span>}
+          {proReplyAt && <span className="text-xs text-gray-500">{formatDate(proReplyAt)}</span>}
         </div>
         <p className="text-gray-600">{proReply}</p>
         {isOwner && (
