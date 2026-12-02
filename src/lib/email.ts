@@ -708,6 +708,22 @@ export async function sendCustomerWelcomeEmail(params: { to: string; name: strin
   );
 }
 
+export async function sendContractorListNudgeEmail(params: { to: string; name: string }) {
+  const url = `${origin()}/dashboard/customer`;
+  await sendEmail(
+    params.to,
+    'Help us grow the Repair Bee contractor network',
+    layout(
+      'Already have contractors you trust?',
+      `<p style="margin:0 0 14px;">Hi ${params.name}, quick one — Repair Bee is actively growing its network of local pros, and you can help.</p>
+       <p style="margin:0 0 14px;">If you've got contractors you already use and trust, add them from your dashboard and we'll send them an invite to join Repair Bee as a pro. Takes under a minute per contractor, and it's the fastest way to make sure the trades you already rely on are the ones you're matched with here too.</p>
+       <p style="margin:0;">No obligation on their end — they just get an invite to look at it.</p>`,
+      url,
+      'Recommend a contractor',
+    ),
+  );
+}
+
 export async function sendProVerifiedEmail(params: { to: string; businessName: string }) {
   const url = `${origin()}/dashboard/pro`;
   await sendEmail(

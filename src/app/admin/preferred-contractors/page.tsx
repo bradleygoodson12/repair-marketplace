@@ -2,29 +2,45 @@ import { Card, CardContent } from '@/components/ui/card';
 import { prisma } from '@/lib/prisma';
 import { formatDate } from '@/lib/utils';
 
+import { NudgeButton } from './nudge-button';
+
 const STATUS_LABELS: Record<string, string> = {
   INVITED: 'Invited',
   JOINED: 'Joined',
 };
 
 export default async function AdminPreferredContractorsPage() {
-  const contractors = await prisma.preferredContractor.findMany({
-    include: {
-      category: { select: { name: true } },
-      submittedByUser: { select: { name: true, email: true, role: true } },
-      submittedByInspector: { select: { companyName: true } },
-    },
-    orderBy: [{ status: 'asc' }, { invitedAt: 'desc' }],
-    take: 200,
-  });
+  const [contractors, eligibleCount] = await Promise.all([
+    prisma.preferredContractor.findMany({
+      include: {
+        category: { select: { name: true } },
+        submittedByUser: { select: { name: true, email: true, role: true } },
+        submittedByInspector: { select: { companyName: true } },
+      },
+      orderBy: [{ status: 'asc' }, { invitedAt: 'desc' }],
+      take: 200,
+    }),
+    prisma.user.count({
+      where: {
+        role: { in: ['CUSTOMER', 'INSPECTOR'] },
+        suspended: false,
+        emailVerified: { not: null },
+        contractorNudgeSentAt: null,
+        preferredContractors: { none: {} },
+      },
+    }),
+  ]);
 
   const joinedCount = contractors.filter((c) => c.status === 'JOINED').length;
 
   return (
     <div>
-      <h2 className="mb-4 text-lg font-bold text-gray-900">
-        Recommended contractors ({joinedCount} joined, {contractors.length} total)
-      </h2>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-lg font-bold text-gray-900">
+          Recommended contractors ({joinedCount} joined, {contractors.length} total)
+        </h2>
+        <NudgeButton eligibleCount={eligibleCount} />
+      </div>
       {contractors.length === 0 ? (
         <p className="text-gray-500">No contractors have been recommended yet.</p>
       ) : (
