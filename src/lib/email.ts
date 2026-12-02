@@ -13,6 +13,7 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 // this, but real pros won't receive anything until a verified domain
 // replaces this. See README.
 const FROM = process.env.RESEND_FROM_EMAIL || 'Repair Bee <onboarding@resend.dev>';
+const SUPPORT_EMAIL = 'admin@repairbee.io';
 
 function origin() {
   return process.env.NEXTAUTH_URL || 'http://localhost:3000';
@@ -38,6 +39,7 @@ async function sendEmail(
   subject: string,
   html: string,
   attachments?: { filename: string; content: string; contentType: string }[],
+  replyTo?: string,
 ) {
   if (!resend) {
     console.log(`[email] RESEND_API_KEY not set — skipping "${subject}" to ${to}`);
@@ -49,7 +51,14 @@ async function sendEmail(
   // handling below.
   let sendError: unknown = null;
   try {
-    const result = await resend.emails.send({ from: FROM, to, subject, html, attachments });
+    const result = await resend.emails.send({
+      from: FROM,
+      to,
+      subject,
+      html,
+      attachments,
+      ...(replyTo ? { replyTo } : {}),
+    });
     sendError = result.error;
   } catch (error) {
     sendError = error;
@@ -948,6 +957,42 @@ export async function sendBookingCancelledEmail(params: {
        ${params.reason ? `<p style="margin:0; padding:12px; background:#fafafa; border-radius:8px;">"${params.reason}"</p>` : ''}`,
       url,
       'View details',
+    ),
+  );
+}
+
+export async function sendSupportMessageEmail(params: {
+  name: string | null;
+  email: string;
+  message: string;
+}) {
+  const url = `${origin()}/admin/support`;
+  const fromLabel = params.name ? `${params.name} (${params.email})` : params.email;
+  await sendEmail(
+    SUPPORT_EMAIL,
+    `New support message from ${fromLabel}`,
+    layout(
+      'New support message',
+      `<p style="margin:0 0 8px;">From <strong>${fromLabel}</strong>:</p>
+       <p style="margin:0; padding:12px; background:#fafafa; border-radius:8px; white-space:pre-wrap;">${params.message}</p>`,
+      url,
+      'View in admin',
+    ),
+    undefined,
+    params.email,
+  );
+}
+
+export async function sendSupportConfirmationEmail(params: { to: string; name: string | null }) {
+  await sendEmail(
+    params.to,
+    'We got your message',
+    layout(
+      'We got your message',
+      `<p style="margin:0 0 8px;">Hi ${params.name || 'there'},</p>
+       <p style="margin:0;">Thanks for reaching out to Repair Bee support — we got your message and will get back to you soon, usually within a day or two.</p>`,
+      origin(),
+      'Back to Repair Bee',
     ),
   );
 }

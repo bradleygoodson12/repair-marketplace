@@ -20,7 +20,7 @@ export default async function AdminErrorsPage() {
       </p>
       <div className="flex flex-col gap-2">
         {errors.map((e) => (
-          <Card key={e.id} className={e.resolvedAt ? 'opacity-60' : undefined}>
+          <Card key={e.id} className={e.resolvedAt ? 'bg-gray-50' : undefined}>
             <CardContent className="flex flex-col gap-2">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>

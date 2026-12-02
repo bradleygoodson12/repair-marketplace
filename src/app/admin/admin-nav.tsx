@@ -11,6 +11,7 @@ const links = [
   { href: '/admin/pros', label: 'Pros' },
   { href: '/admin/requests', label: 'Listings' },
   { href: '/admin/reports', label: 'Reports' },
+  { href: '/admin/support', label: 'Support' },
   { href: '/admin/inspectors', label: 'Inspectors' },
   { href: '/admin/errors', label: 'Errors' },
 ];

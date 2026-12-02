@@ -231,7 +231,7 @@ export function ReviewForm({
 
       <div className="flex flex-col gap-3">
         {items.map((item) => (
-          <Card key={item.id} className={item.selected ? '' : 'opacity-50'}>
+          <Card key={item.id} className={item.selected ? '' : 'bg-gray-50'}>
             <CardContent className="flex flex-col gap-3">
               <div className="flex items-start gap-3">
                 <input

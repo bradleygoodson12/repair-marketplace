@@ -44,6 +44,7 @@ export default async function AdminOverviewPage() {
     newProApplications7d,
     waitlistWaitingCount,
     openReportCount,
+    openSupportCount,
     newSignupsThisWeek,
     recentUsers,
     pendingPros,
@@ -71,6 +72,7 @@ export default async function AdminOverviewPage() {
     prisma.proProfile.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
     prisma.categoryWaitlistEntry.count({ where: { status: 'WAITING' } }),
     prisma.report.count({ where: { status: 'OPEN' } }),
+    prisma.supportMessage.count({ where: { resolved: false } }),
     prisma.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
     prisma.user.findMany({ orderBy: { createdAt: 'desc' }, take: 5 }),
     prisma.proProfile.findMany({
@@ -122,6 +124,7 @@ export default async function AdminOverviewPage() {
         <StatCard label="Open requests" value={openRequestCount.toLocaleString()} />
         <StatCard label="Bookings" value={bookingCount.toLocaleString()} />
         <StatCard label="Open reports" value={openReportCount.toLocaleString()} />
+        <StatCard label="Open support messages" value={openSupportCount.toLocaleString()} />
         <StatCard label="Active subscriptions" value={activeSubscriptions.toLocaleString()} />
         <StatCard
           label="Subscription revenue (est/mo)"

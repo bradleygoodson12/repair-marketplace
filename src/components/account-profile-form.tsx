@@ -74,7 +74,12 @@ export function AccountProfileForm({
               Email
             </label>
             <Input id="account-email" value={email} disabled className="bg-gray-50 text-gray-500" />
-            <p className="mt-1 text-xs text-gray-500">Contact support to change the email on your account.</p>
+            <p className="mt-1 text-xs text-gray-500">
+              <a href="/contact" className="underline hover:text-gray-600">
+                Contact support
+              </a>{' '}
+              to change the email on your account.
+            </p>
           </div>
           <div>
             <label htmlFor="account-phone" className="mb-1 block text-sm font-medium text-gray-700">

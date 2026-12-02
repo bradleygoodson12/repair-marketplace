@@ -33,7 +33,7 @@ export default async function AdminReportsPage() {
       ) : (
         <div className="flex flex-col gap-2">
           {reports.map((r) => (
-            <Card key={r.id} className={r.status !== 'OPEN' ? 'opacity-60' : ''}>
+            <Card key={r.id} className={r.status !== 'OPEN' ? 'bg-gray-50' : ''}>
               <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="mb-1 flex items-center gap-2">

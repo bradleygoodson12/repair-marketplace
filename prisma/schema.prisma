@@ -99,6 +99,7 @@ model User {
   repairDocuments RepairDocument[]
   reportsFiled    Report[]       @relation("ReportsFiled")
   reportsReceived Report[]       @relation("ReportsReceived")
+  supportMessages SupportMessage[]
   notifications   Notification[]
   authTokens      AuthToken[]
   // Set only for role INSPECTOR — the inspector's own referral/profile
@@ -724,6 +725,21 @@ model PreferredContractor {
 // inspector/customer account and only invites a contractor. Anyone can
 // submit one of these for any role, so it's rate-limited by IP in the API
 // route rather than tied to a session.
+model SupportMessage {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String
+  message   String   @db.Text
+  userId    String?
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([resolved])
+  @@index([createdAt])
+}
+
 model PublicInvite {
   id            String   @id @default(cuid())
   inviteeName   String

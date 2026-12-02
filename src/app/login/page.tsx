@@ -95,6 +95,14 @@ function LoginForm() {
                   </>
                 )}
                 {resendSent && <span className="block text-gray-600">Verification email sent — check your inbox.</span>}
+                {error === ERROR_MESSAGES.ACCOUNT_SUSPENDED && (
+                  <>
+                    {' '}
+                    <Link href="/contact" className="font-medium underline">
+                      Contact support
+                    </Link>
+                  </>
+                )}
               </p>
             )}
             <Button type="submit" disabled={loading}>
