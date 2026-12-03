@@ -35,7 +35,9 @@ export function buildCsv(rows: QuoteRecapRow[]): string {
       [
         r.categoryName,
         r.businessName,
-        formatQuoteAmount(r.priceCents, r.priceMaxCents) + (r.isEstimate ? ' (est.)' : ''),
+        formatQuoteAmount(r.priceCents, r.priceMaxCents) +
+          (r.isEstimate ? ' (est.)' : '') +
+          (r.requiresMoreInfo ? ' (more info needed)' : ''),
         r.avgRating > 0 ? `${r.avgRating.toFixed(1)} (${r.reviewCount} reviews)` : 'No ratings yet',
         r.responseTimeLabel,
         r.email,
@@ -107,6 +109,7 @@ export async function sendQuoteRecaps(): Promise<number> {
           priceCents: quote.priceCents,
           priceMaxCents: quote.priceMaxCents,
           isEstimate: quote.isEstimate,
+          requiresMoreInfo: quote.requiresMoreInfo,
           avgRating: quote.proProfile.avgRating,
           reviewCount: quote.proProfile.reviewCount,
           email: quote.proProfile.user.email,

@@ -72,7 +72,9 @@ async function handleQuoteFeeCheckout(checkoutSession: Stripe.Checkout.Session) 
         propertyAddress,
         businessName: quote.proProfile.businessName,
         priceCents: quote.priceCents,
+        priceMaxCents: quote.priceMaxCents,
         isEstimate: quote.isEstimate,
+        requiresMoreInfo: quote.requiresMoreInfo,
         requestId: quote.requestId,
       }),
     );

@@ -32,6 +32,7 @@ export function QuoteForm({
   const [priceMode, setPriceMode] = useState<'exact' | 'estimate' | 'range'>('exact');
   const [priceDollars, setPriceDollars] = useState('');
   const [priceMaxDollars, setPriceMaxDollars] = useState('');
+  const [requiresMoreInfo, setRequiresMoreInfo] = useState(false);
   const [message, setMessage] = useState(defaultMessage ?? '');
   const [durationDays, setDurationDays] = useState(defaultDurationDays?.toString() ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +68,7 @@ export function QuoteForm({
         priceCents,
         priceMaxCents,
         isEstimate: priceMode !== 'exact',
+        requiresMoreInfo,
         message,
         estimatedDurationDays: durationDays ? parseInt(durationDays, 10) : null,
       }),
@@ -133,6 +135,21 @@ export function QuoteForm({
           Use a range when the job needs more information before you can commit to one number — once you&apos;re on
           site, bill any difference above the booked price as a change order.
         </p>
+        <label className="mt-3 flex items-start gap-2 text-sm text-gray-700">
+          <input
+            type="checkbox"
+            className="mt-0.5 h-4 w-4 rounded border-gray-300"
+            checked={requiresMoreInfo}
+            onChange={(e) => setRequiresMoreInfo(e.target.checked)}
+          />
+          <span>
+            More information needed before this is a firm price
+            <span className="block text-xs text-gray-500">
+              Flags this quote to the customer as subject to change — e.g. you&apos;ll need a site visit, better
+              photos, or more details before you can commit.
+            </span>
+          </span>
+        </label>
       </div>
       <div className={priceMode === 'range' ? 'grid grid-cols-2 gap-3' : undefined}>
         <div>

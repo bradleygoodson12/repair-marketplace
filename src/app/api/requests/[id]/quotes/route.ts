@@ -15,6 +15,7 @@ const schema = z
     priceCents: z.number().int().positive(),
     priceMaxCents: z.number().int().positive().nullable().optional(),
     isEstimate: z.boolean().optional().default(false),
+    requiresMoreInfo: z.boolean().optional().default(false),
     message: z.string().min(1),
     estimatedDurationDays: z.number().int().positive().nullable().optional(),
   })
@@ -144,6 +145,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           priceCents: quote.priceCents,
           priceMaxCents: quote.priceMaxCents,
           isEstimate: quote.isEstimate,
+          requiresMoreInfo: quote.requiresMoreInfo,
           requestId: request.id,
         }),
       );
@@ -182,6 +184,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           priceCents: quote.priceCents,
           priceMaxCents: quote.priceMaxCents,
           isEstimate: quote.isEstimate,
+          requiresMoreInfo: quote.requiresMoreInfo,
           requestId: request.id,
         }),
       );

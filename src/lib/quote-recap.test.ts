@@ -10,6 +10,7 @@ function row(overrides: Partial<QuoteRecapRow>): QuoteRecapRow {
     priceCents: 10000,
     priceMaxCents: null,
     isEstimate: false,
+    requiresMoreInfo: false,
     avgRating: 0,
     reviewCount: 0,
     email: 'pro@example.com',
@@ -79,6 +80,11 @@ describe('buildCsv', () => {
   it('formats a range quote as low–high', () => {
     const csv = buildCsv([row({ priceCents: 80000, priceMaxCents: 120000, isEstimate: true })]);
     expect(csv).toContain('$800.00–$1,200.00 (est.)');
+  });
+
+  it('marks a quote flagged as needing more information', () => {
+    const csv = buildCsv([row({ priceCents: 50000, requiresMoreInfo: true })]);
+    expect(csv).toContain('$500.00 (more info needed)');
   });
 
   it('quotes a field that contains a comma', () => {

@@ -17,6 +17,7 @@ interface OpenQuote {
   priceCents: number;
   priceMaxCents: number | null;
   isEstimate: boolean;
+  requiresMoreInfo: boolean;
   createdAt: Date;
 }
 
@@ -104,7 +105,8 @@ export function AtAGlance({
                     <span className="text-gray-500">
                       {' '}
                       · {q.isEstimate ? 'Est. ' : ''}
-                      {formatQuoteAmount(q.priceCents, q.priceMaxCents)} · {formatDate(q.createdAt)}
+                      {formatQuoteAmount(q.priceCents, q.priceMaxCents)}
+                      {q.requiresMoreInfo ? ' (more info needed)' : ''} · {formatDate(q.createdAt)}
                     </span>
                   </Link>
                 </li>

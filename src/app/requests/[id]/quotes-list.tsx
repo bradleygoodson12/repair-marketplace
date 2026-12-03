@@ -14,6 +14,7 @@ interface QuoteData {
   priceCents: number;
   priceMaxCents: number | null;
   isEstimate: boolean;
+  requiresMoreInfo: boolean;
   message: string;
   estimatedDurationDays: number | null;
   status: string;
@@ -157,6 +158,11 @@ export function QuotesList({
                     {q.isEstimate && (
                       <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600">
                         Estimate
+                      </span>
+                    )}
+                    {q.requiresMoreInfo && (
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
+                        More info needed
                       </span>
                     )}
                   </span>

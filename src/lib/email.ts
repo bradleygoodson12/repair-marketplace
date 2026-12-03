@@ -224,18 +224,22 @@ export async function sendQuoteSubmittedEmail(params: {
   priceCents: number;
   priceMaxCents?: number | null;
   isEstimate: boolean;
+  requiresMoreInfo?: boolean;
   requestId: string;
 }) {
   const url = `${origin()}/requests/${params.requestId}`;
   const amount = formatQuoteAmount(params.priceCents, params.priceMaxCents);
   const amountLabel = params.isEstimate ? `Estimate: ${amount}` : amount;
+  const moreInfoNote = params.requiresMoreInfo
+    ? `<p style="margin:6px 0 0; color:#71717a; font-size:13px;">${params.businessName} may need more information (e.g. a site visit) before this becomes a firm price.</p>`
+    : '';
   await sendEmail(
     params.to,
     `A pro quoted your job — "${params.requestTitle}"`,
     layout(
       'A pro has quoted your job',
       `<p style="margin:0 0 8px;"><strong>${params.businessName}</strong> quoted <strong>${params.requestTitle}</strong> at ${params.propertyAddress}.</p>
-       <p style="margin:0;">${amountLabel}</p>`,
+       <p style="margin:0;">${amountLabel}</p>${moreInfoNote}`,
       url,
       'Click here to view',
     ),
@@ -328,6 +332,7 @@ export interface QuoteRecapRow {
   priceCents: number;
   priceMaxCents: number | null;
   isEstimate: boolean;
+  requiresMoreInfo: boolean;
   avgRating: number;
   reviewCount: number;
   email: string;
@@ -348,7 +353,7 @@ export async function sendQuoteRecapEmail(params: { to: string; address: string;
             ${r.avgRating > 0 ? `${r.avgRating.toFixed(1)}★ (${r.reviewCount})` : 'No ratings yet'} &middot; responded in ${r.responseTimeLabel}
           </span>
         </td>
-        <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;">${formatQuoteAmount(r.priceCents, r.priceMaxCents)}${r.isEstimate ? ' (est.)' : ''}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;">${formatQuoteAmount(r.priceCents, r.priceMaxCents)}${r.isEstimate ? ' (est.)' : ''}${r.requiresMoreInfo ? ' <span style="color:#a1a1aa;">(more info needed)</span>' : ''}</td>
         <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;"><a href="mailto:${r.email}" style="color:#b06f12;">${r.email}</a></td>
         <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;">${r.phone ? `<a href="tel:${r.phone}" style="color:#b06f12;">${r.phone}</a>` : '—'}</td>
       </tr>`,
@@ -589,18 +594,22 @@ export async function sendQuoteRevisedEmail(params: {
   priceCents: number;
   priceMaxCents?: number | null;
   isEstimate: boolean;
+  requiresMoreInfo?: boolean;
   requestId: string;
 }) {
   const url = `${origin()}/requests/${params.requestId}`;
   const amount = formatQuoteAmount(params.priceCents, params.priceMaxCents);
   const amountLabel = params.isEstimate ? `Estimate: ${amount}` : amount;
+  const moreInfoNote = params.requiresMoreInfo
+    ? `<p style="margin:6px 0 0; color:#71717a; font-size:13px;">${params.businessName} may need more information (e.g. a site visit) before this becomes a firm price.</p>`
+    : '';
   await sendEmail(
     params.to,
     `Quote revised — "${params.requestTitle}"`,
     layout(
       'A quote was updated',
       `<p style="margin:0 0 8px;"><strong>${params.businessName}</strong> revised their quote for <strong>${params.requestTitle}</strong>.</p>
-       <p style="margin:0;">New amount: ${amountLabel}</p>`,
+       <p style="margin:0;">New amount: ${amountLabel}</p>${moreInfoNote}`,
       url,
       'View quote',
     ),

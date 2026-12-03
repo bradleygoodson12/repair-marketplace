@@ -261,6 +261,7 @@ export default async function ProDashboardPage() {
           priceCents: q.priceCents,
           priceMaxCents: q.priceMaxCents,
           isEstimate: q.isEstimate,
+          requiresMoreInfo: q.requiresMoreInfo,
           createdAt: q.createdAt,
         }))}
         openQuotesCount={myOpenQuotes.length}
@@ -365,6 +366,7 @@ export default async function ProDashboardPage() {
                   <span className="text-sm font-medium text-gray-700">
                     {q.isEstimate ? 'Est. ' : ''}
                     {formatQuoteAmount(q.priceCents, q.priceMaxCents)}
+                    {q.requiresMoreInfo && <span className="ml-1 text-xs font-normal text-amber-700">(more info needed)</span>}
                   </span>
                 </CardContent>
               </Card>

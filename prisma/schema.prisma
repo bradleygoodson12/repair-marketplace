@@ -487,6 +487,12 @@ model Quote {
   // higher final cost billed as a Change Order once the pro is on site —
   // same path as any other scope change discovered after booking.
   isEstimate           Boolean     @default(false)
+  // Pro-flagged: this price (firm, estimate, or range) may still change once
+  // they've gathered more details -- a site visit, better photos, etc. --
+  // shown to the customer as its own badge so they know not to treat it as
+  // final yet, separate from isEstimate/a range, either of which can still
+  // be a pro's fully-considered number.
+  requiresMoreInfo     Boolean     @default(false)
   message              String      @db.Text
   estimatedDurationDays Int?
   status               QuoteStatus @default(PENDING)
