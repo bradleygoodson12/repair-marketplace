@@ -128,6 +128,15 @@ export async function POST(req: Request) {
         await reportAdminError('repair-documents:extract-photos', error, { documentId: document.id });
       }
 
+      // Plain stdout log (not an admin alert -- this is the expected/healthy
+      // path, not an error) so results are inspectable in Vercel's runtime
+      // logs without a DB query: how many items this document produced, how
+      // many pages had a qualifying photo, and how many items actually got
+      // one auto-attached.
+      console.log(
+        `[repair-documents] doc=${document.id} items=${extracted.items.length} itemsWithPhoto=${photoUrlsByItemIndex.size} pagesReferenced=${new Set(extracted.items.map((i) => i.pageNumber)).size}`,
+      );
+
       await prisma.$transaction([
         prisma.repairDocument.update({
           where: { id: document.id },
