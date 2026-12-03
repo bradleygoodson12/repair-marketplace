@@ -5,13 +5,17 @@ import { Card, CardContent } from '@/components/ui/card';
 import { StarRating } from '@/components/star-rating';
 import { prisma } from '@/lib/prisma';
 
+import { EditProForm } from './edit-pro-form';
 import { VerifyButton } from './verify-button';
 
 export default async function AdminProsPage() {
-  const pros = await prisma.proProfile.findMany({
-    include: { user: true, categories: { include: { category: true } } },
-    orderBy: { createdAt: 'desc' },
-  });
+  const [pros, categories] = await Promise.all([
+    prisma.proProfile.findMany({
+      include: { user: true, categories: { include: { category: true } } },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.category.findMany({ orderBy: { name: 'asc' } }),
+  ]);
 
   return (
     <div>
@@ -67,7 +71,25 @@ export default async function AdminProsPage() {
                     <StarRating rating={pro.avgRating} count={pro.reviewCount} />
                   </div>
                 </div>
-                <VerifyButton proId={pro.id} verified={pro.verified} />
+                <div className="flex flex-shrink-0 items-center gap-2">
+                  <EditProForm
+                    proId={pro.id}
+                    categories={categories}
+                    initialValues={{
+                      businessName: pro.businessName,
+                      bio: pro.bio,
+                      yearsExperience: pro.yearsExperience,
+                      hourlyRateCents: pro.hourlyRateCents,
+                      serviceZip: pro.serviceZip,
+                      serviceRadiusMiles: pro.serviceRadiusMiles,
+                      categoryIds: pro.categories.map((c) => c.categoryId),
+                      licenseNumber: pro.licenseNumber,
+                      isLicensed: pro.isLicensed,
+                      isInsured: pro.isInsured,
+                    }}
+                  />
+                  <VerifyButton proId={pro.id} verified={pro.verified} />
+                </div>
               </div>
 
               {pro.licenseDocumentUrls.length > 0 && (
