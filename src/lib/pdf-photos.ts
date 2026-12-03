@@ -1,4 +1,5 @@
 import { put } from '@vercel/blob';
+import sharp from 'sharp';
 import { extractImages, getDocumentProxy } from 'unpdf';
 
 // Extracted images at or below this on either dimension are almost always a
@@ -7,6 +8,13 @@ import { extractImages, getDocumentProxy } from 'unpdf';
 // repair item in place of (or alongside) a real photo.
 const MIN_PHOTO_DIMENSION_PX = 150;
 
+// Below this per-channel standard deviation, an image reads as a flat fill
+// (a background panel, a watermark, an image mask's solid paint color)
+// rather than actual photo content, which always has some texture/variance.
+// Better to attach nothing than something that isn't really a photo of the
+// repair at all.
+const MIN_COLOR_STDDEV = 10;
+
 export interface PagePhoto {
   /** PNG bytes, ready to upload as-is. */
   data: Uint8Array;
@@ -14,11 +22,48 @@ export interface PagePhoto {
   indexOnPage: number;
 }
 
+/** True if sampled pixels vary enough to look like a real photo rather than a flat fill. */
+function looksLikeRealPhoto(rgba: Uint8Array, width: number, height: number): boolean {
+  const totalPixels = width * height;
+  const sampleCount = Math.min(2000, totalPixels);
+  const stride = Math.max(1, Math.floor(totalPixels / sampleCount));
+
+  let sumR = 0;
+  let sumG = 0;
+  let sumB = 0;
+  let sumSqR = 0;
+  let sumSqG = 0;
+  let sumSqB = 0;
+  let n = 0;
+
+  for (let pixelIndex = 0; pixelIndex < totalPixels; pixelIndex += stride) {
+    const offset = pixelIndex * 4;
+    const r = rgba[offset];
+    const g = rgba[offset + 1];
+    const b = rgba[offset + 2];
+    sumR += r;
+    sumG += g;
+    sumB += b;
+    sumSqR += r * r;
+    sumSqG += g * g;
+    sumSqB += b * b;
+    n++;
+  }
+  if (n === 0) return false;
+
+  const stddev = (sum: number, sumSq: number) => Math.sqrt(Math.max(0, sumSq / n - (sum / n) ** 2));
+  const maxStddev = Math.max(stddev(sumR, sumSqR), stddev(sumG, sumSqG), stddev(sumB, sumSqB));
+  return maxStddev >= MIN_COLOR_STDDEV;
+}
+
 /**
  * Extracts the real embedded photos (not a screenshot of the whole page) from
  * each of the given 1-indexed page numbers of a PDF, keyed by page number.
  * Pages with no qualifying photo are simply absent from the result -- never
  * an error, since plenty of findings in a real report have no photo at all.
+ * Deliberately conservative: an image that's too small, or too flat/uniform
+ * to read as an actual photo, is dropped rather than risked -- better no
+ * photo on a repair request than the wrong one.
  */
 export async function extractPagePhotos(pdfBytes: ArrayBuffer, pageNumbers: number[]): Promise<Map<number, PagePhoto[]>> {
   const result = new Map<number, PagePhoto[]>();
@@ -28,18 +73,27 @@ export async function extractPagePhotos(pdfBytes: ArrayBuffer, pageNumbers: numb
   const uniquePages = [...new Set(pageNumbers)];
 
   for (const pageNumber of uniquePages) {
-    const images = await extractImages(proxy, pageNumber, { format: 'png' });
-    const qualifying = images
-      .filter((img) => img.width >= MIN_PHOTO_DIMENSION_PX && img.height >= MIN_PHOTO_DIMENSION_PX)
-      // Reading order: PDF user space has its origin at the bottom-left, so
-      // a higher `bounds.y` is higher up the visible page -- descending y is
-      // top-to-bottom.
-      .sort((a, b) => b.bounds.y - a.bounds.y);
+    const images = await extractImages(proxy, pageNumber, { format: 'rgba' });
+    const bigEnough = images.filter((img) => img.width >= MIN_PHOTO_DIMENSION_PX && img.height >= MIN_PHOTO_DIMENSION_PX);
+
+    const qualifying = [];
+    for (const img of bigEnough) {
+      if (!looksLikeRealPhoto(img.data, img.width, img.height)) continue;
+      const png = await sharp(img.data, { raw: { width: img.width, height: img.height, channels: 4 } })
+        .png()
+        .toBuffer();
+      qualifying.push({ png, bounds: img.bounds });
+    }
+
+    // Reading order: PDF user space has its origin at the bottom-left, so a
+    // higher `bounds.y` is higher up the visible page -- descending y is
+    // top-to-bottom.
+    qualifying.sort((a, b) => b.bounds.y - a.bounds.y);
 
     if (qualifying.length > 0) {
       result.set(
         pageNumber,
-        qualifying.map((img, indexOnPage) => ({ data: img.data, indexOnPage })),
+        qualifying.map((img, indexOnPage) => ({ data: img.png, indexOnPage })),
       );
     }
   }
