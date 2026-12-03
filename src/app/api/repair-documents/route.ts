@@ -6,6 +6,7 @@ import { reportAdminError } from '@/lib/admin-alerts';
 import { isOwnBlobUrl } from '@/lib/attachments';
 import { authOptions } from '@/lib/auth';
 import { extractRepairItemsFromPdf } from '@/lib/anthropic';
+import { extractPagePhotos, uploadExtractedPhoto } from '@/lib/pdf-photos';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/rate-limit';
 
@@ -74,6 +75,59 @@ export async function POST(req: Request) {
         throw new Error(NO_ITEMS_FOUND_MESSAGE);
       }
 
+      // Best-effort: pull the actual photo(s) off each referenced page and
+      // pre-attach them, so the customer doesn't have to re-photograph or
+      // re-upload something that's already sitting right there in the report
+      // they just uploaded. Never lets a problem here (a malformed PDF, a
+      // blob fetch hiccup, an unpdf error) block the item extraction that
+      // already works today -- on any failure every item just falls back to
+      // its current, fully-functional behavior of an empty photoUrls the
+      // customer can fill in themselves.
+      const photoUrlsByItemIndex = new Map<number, string[]>();
+      try {
+        const itemsByPage = new Map<number, number[]>();
+        extracted.items.forEach((item, index) => {
+          itemsByPage.set(item.pageNumber, [...(itemsByPage.get(item.pageNumber) ?? []), index]);
+        });
+
+        const pdfResponse = await fetch(fileUrl);
+        if (!pdfResponse.ok) throw new Error(`Could not re-fetch the PDF (status ${pdfResponse.status}).`);
+        const pdfBytes = await pdfResponse.arrayBuffer();
+
+        const photosByPage = await extractPagePhotos(pdfBytes, [...itemsByPage.keys()]);
+
+        for (const [pageNumber, itemIndexes] of itemsByPage) {
+          const pagePhotos = photosByPage.get(pageNumber);
+          if (!pagePhotos || pagePhotos.length === 0) continue;
+
+          if (itemIndexes.length === 1) {
+            // Only one finding on this page -- every photo found on it is
+            // fairly attributed to it, whether there's one or several.
+            const urls = await Promise.all(
+              pagePhotos.map((photo) => uploadExtractedPhoto(document.id, pageNumber, photo.indexOnPage, photo.data)),
+            );
+            photoUrlsByItemIndex.set(itemIndexes[0], urls);
+            continue;
+          }
+
+          // Multiple findings share this page -- only attach a photo to a
+          // finding Claude could confidently point at one by position; an
+          // item left unmatched here just keeps today's empty-photoUrls
+          // behavior rather than risking the wrong photo on the wrong
+          // finding.
+          for (const itemIndex of itemIndexes) {
+            const wantedIndex = extracted.items[itemIndex].imageIndexOnPage;
+            if (wantedIndex === null || wantedIndex === undefined) continue;
+            const photo = pagePhotos.find((p) => p.indexOnPage === wantedIndex);
+            if (!photo) continue;
+            const url = await uploadExtractedPhoto(document.id, pageNumber, photo.indexOnPage, photo.data);
+            photoUrlsByItemIndex.set(itemIndex, [url]);
+          }
+        }
+      } catch (error) {
+        await reportAdminError('repair-documents:extract-photos', error, { documentId: document.id });
+      }
+
       await prisma.$transaction([
         prisma.repairDocument.update({
           where: { id: document.id },
@@ -86,7 +140,7 @@ export async function POST(req: Request) {
           },
         }),
         prisma.repairLineItem.createMany({
-          data: extracted.items.map((item) => {
+          data: extracted.items.map((item, index) => {
             const matched = categoryBySlug.get(item.categorySlug) ?? fallbackCategory;
             return {
               repairDocumentId: document.id,
@@ -96,6 +150,7 @@ export async function POST(req: Request) {
               suggestedCategoryId: matched?.id ?? null,
               categoryId: matched?.id ?? null,
               pageNumber: item.pageNumber,
+              photoUrls: photoUrlsByItemIndex.get(index) ?? [],
             };
           }),
         }),

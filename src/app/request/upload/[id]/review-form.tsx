@@ -236,6 +236,7 @@ export function ReviewForm({
               <div className="flex items-start gap-3">
                 <input
                   type="checkbox"
+                  aria-label={`Include "${item.title || 'this item'}" in the requests you send`}
                   className="mt-1.5"
                   checked={item.selected}
                   onChange={(e) => updateItem(item.id, { selected: e.target.checked })}
