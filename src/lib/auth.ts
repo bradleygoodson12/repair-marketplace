@@ -1,3 +1,4 @@
+import type { PrismaClient } from '@prisma/client';
 import { PrismaAdapter } from '@next-auth/prisma-adapter';
 import bcrypt from 'bcryptjs';
 import type { NextAuthOptions } from 'next-auth';
@@ -7,7 +8,11 @@ import { prisma } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/rate-limit';
 
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma),
+  // PrismaAdapter's types expect the base PrismaClient (with $on/$use), which
+  // our connection-retry-wrapped client structurally lacks even though every
+  // method it actually calls works identically at runtime -- a type-only
+  // mismatch from extending the client, confined to this one call site.
+  adapter: PrismaAdapter(prisma as unknown as PrismaClient),
   session: { strategy: 'jwt' },
   pages: {
     signIn: '/login',
