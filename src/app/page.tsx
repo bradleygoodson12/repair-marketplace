@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 
 import { CategoryGrid } from '@/components/category-grid';
+import { HeroGlowBackground } from '@/components/hero-glow-background';
 import { ZipSearchForm } from '@/components/zip-search-form';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
@@ -63,27 +64,7 @@ export default async function HomePage() {
           className="absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-brand-600 via-brand-400 to-brand-600"
         />
 
-        {/* Ambient glow + texture background */}
-        <div
-          aria-hidden
-          className="hero-glow-drift pointer-events-none absolute -right-44 -top-56 h-[620px] w-[620px] rounded-full blur-[10px]"
-          style={{ background: 'radial-gradient(circle, rgba(240,180,41,0.22) 0%, rgba(240,180,41,0) 70%)' }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-64 -left-40 h-[560px] w-[560px] rounded-full blur-[10px]"
-          style={{ background: 'radial-gradient(circle, rgba(240,180,41,0.12) 0%, rgba(240,180,41,0) 70%)' }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(255,255,255,0.055) 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-            maskImage: 'linear-gradient(to bottom, black, rgba(0,0,0,0.2) 70%, transparent)',
-            WebkitMaskImage: 'linear-gradient(to bottom, black, rgba(0,0,0,0.2) 70%, transparent)',
-          }}
-        />
+        <HeroGlowBackground />
 
         <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-14 px-4 py-20 lg:flex-row lg:items-center lg:gap-14 lg:py-28">
           {/* Copy column */}

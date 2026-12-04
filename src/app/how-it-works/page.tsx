@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { HeroGlowBackground } from '@/components/hero-glow-background';
 
 export const metadata: Metadata = {
   title: 'How It Works',
@@ -43,10 +44,17 @@ function StepList({ steps }: { steps: string[] }) {
 export default function HowItWorksPage() {
   return (
     <div>
-      <section className="bg-gray-950">
-        <div className="mx-auto max-w-5xl px-4 py-16 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">How Repair Bee works</h1>
-          <p className="mx-auto mt-3 max-w-xl text-gray-400">
+      <section className="relative overflow-hidden bg-gray-950">
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-brand-600 via-brand-400 to-brand-600"
+        />
+        <HeroGlowBackground />
+        <div className="relative mx-auto max-w-5xl px-4 py-16 text-center">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            How Repair Bee works
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-lg text-gray-300">
             A straightforward path for homeowners to get repairs done, and for pros to grow their business.
           </p>
         </div>
@@ -56,20 +64,20 @@ export default function HowItWorksPage() {
         <div className="grid gap-8 md:grid-cols-2">
           <Card>
             <CardContent className="p-8">
-              <h2 className="mb-6 text-xl font-bold text-gray-900">For homeowners</h2>
+              <h2 className="mb-6 font-display text-xl font-bold text-gray-900">For homeowners</h2>
               <StepList steps={homeownerSteps} />
               <Link href="/request/new">
-                <Button className="mt-8 w-full">Post a job</Button>
+                <Button className="mt-8 w-full rounded-full">Post a job</Button>
               </Link>
             </CardContent>
           </Card>
 
           <Card>
             <CardContent className="p-8">
-              <h2 className="mb-6 text-xl font-bold text-gray-900">For repair pros</h2>
+              <h2 className="mb-6 font-display text-xl font-bold text-gray-900">For repair pros</h2>
               <StepList steps={proSteps} />
               <Link href="/pro/signup">
-                <Button variant="secondary" className="mt-8 w-full">
+                <Button variant="secondary" className="mt-8 w-full rounded-full">
                   Become a pro
                 </Button>
               </Link>
