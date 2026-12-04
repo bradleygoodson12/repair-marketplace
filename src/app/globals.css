@@ -83,3 +83,95 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Homepage hero: ambient background glow + floating product-card visual. */
+@keyframes hero-glow-drift {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(40px, 30px);
+  }
+}
+
+@keyframes hero-float-a {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate(0, -14px) rotate(-4deg);
+  }
+}
+
+@keyframes hero-float-b {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(3deg);
+  }
+  50% {
+    transform: translate(0, -10px) rotate(3deg);
+  }
+}
+
+@keyframes hero-word-cycle {
+  0%,
+  18% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  22%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.hero-glow-drift {
+  animation: hero-glow-drift 16s ease-in-out infinite alternate;
+}
+
+.hero-float-a {
+  animation: hero-float-a 7s ease-in-out infinite;
+}
+
+.hero-float-b {
+  animation: hero-float-b 8s ease-in-out infinite;
+}
+
+.hero-word-stack .hero-word-cycle {
+  /* Without an explicit base opacity, a delayed word defaults to fully
+     opaque for the length of its own animation-delay (nothing else sets
+     its opacity until the delay elapses and its keyframes take over),
+     so every word but the first renders on top of each other until their
+     staggered delays kick in. */
+  opacity: 0;
+  animation: hero-word-cycle 6s linear infinite;
+}
+.hero-word-stack .hero-word-cycle:nth-child(2) {
+  animation-delay: 1.5s;
+}
+.hero-word-stack .hero-word-cycle:nth-child(3) {
+  animation-delay: 3s;
+}
+.hero-word-stack .hero-word-cycle:nth-child(4) {
+  animation-delay: 4.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow-drift,
+  .hero-float-a,
+  .hero-float-b {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  /* A 1ms cycle would leave the word stack flashing then blank (the cycle
+     ends at opacity: 0) -- stop it outright and just show the first word. */
+  .hero-word-stack .hero-word-cycle {
+    animation: none;
+    opacity: 0;
+  }
+  .hero-word-stack .hero-word-cycle:first-child {
+    opacity: 1;
+  }
+}

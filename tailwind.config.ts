@@ -41,6 +41,9 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        // Bold, geometric display face for marketing headlines/wordmark —
+        // Inter stays the body/UI font everywhere else.
+        display: ['var(--font-display)', 'var(--font-sans)', 'system-ui', 'sans-serif'],
       },
     },
   },
