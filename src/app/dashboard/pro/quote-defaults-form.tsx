@@ -5,6 +5,9 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input, Textarea } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+
+import { darkCard, darkHeading, darkInput, darkMuted, darkSecondaryButton } from './dark-theme';
 
 export function QuoteDefaultsForm({
   initialMessage,
@@ -46,16 +49,16 @@ export function QuoteDefaultsForm({
   }
 
   return (
-    <Card className="mb-8">
+    <Card className={cn('mb-8', darkCard)}>
       <CardContent>
-        <h2 className="mb-1 font-semibold text-gray-900">Quote defaults</h2>
-        <p className="mb-3 text-sm text-gray-500">
+        <h2 className={cn('mb-1 font-semibold', darkHeading)}>Quote defaults</h2>
+        <p className={cn('mb-3 text-sm', darkMuted)}>
           Pre-fills every new quote so you're not retyping the same message — nothing sends until you review and
           submit it. Price is never defaulted; you'll always enter that fresh per job.
         </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <div>
-            <label htmlFor="quote-default-message" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="quote-default-message" className="mb-1 block text-sm font-medium text-gray-300">
               Default message to customers
             </label>
             <Textarea
@@ -64,10 +67,11 @@ export function QuoteDefaultsForm({
               placeholder="e.g. Thanks for reaching out — I can usually get to jobs like this within a few days. Happy to answer any questions before you decide."
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              className={darkInput}
             />
           </div>
           <div className="w-48">
-            <label htmlFor="quote-default-duration" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="quote-default-duration" className="mb-1 block text-sm font-medium text-gray-300">
               Typical duration (days)
             </label>
             <Input
@@ -76,11 +80,12 @@ export function QuoteDefaultsForm({
               min="1"
               value={durationDays}
               onChange={(e) => setDurationDays(e.target.value)}
+              className={darkInput}
             />
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          {saved && <p className="text-sm text-green-700">Saved.</p>}
-          <Button type="submit" variant="secondary" size="sm" className="w-fit" disabled={loading}>
+          {error && <p className="text-sm text-red-400">{error}</p>}
+          {saved && <p className="text-sm text-green-300">Saved.</p>}
+          <Button type="submit" variant="secondary" size="sm" className={cn('w-fit', darkSecondaryButton)} disabled={loading}>
             {loading ? 'Saving…' : 'Save defaults'}
           </Button>
         </form>

@@ -1,15 +1,17 @@
 import { getServerSession } from 'next-auth';
+import { cookies } from 'next/headers';
 import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { isOwnBlobUrl } from '@/lib/attachments';
 import { authOptions } from '@/lib/auth';
 import { deriveServiceLocation, hasOpenCapacity, offerNextWaitlistSpot } from '@/lib/capacity';
-import { sendNewProPendingEmail, sendProWelcomeEmail, sendWaitlistJoinedEmail } from '@/lib/email';
+import { sendNewProAutoApprovedEmail, sendNewProPendingEmail, sendProWelcomeEmail, sendWaitlistJoinedEmail } from '@/lib/email';
 import { isInLaunchArea, OUT_OF_LAUNCH_AREA_MESSAGE } from '@/lib/launch-area';
 import { notify } from '@/lib/notify';
 import { prisma } from '@/lib/prisma';
 import { QUOTE_PRICE_CENTS, SUBSCRIPTION_PRICE_CENTS } from '@/lib/pricing';
+import { grantReferralRewardIfNeeded } from '@/lib/referral-reward';
 
 const schema = z.object({
   businessName: z.string().min(1),
@@ -88,10 +90,49 @@ export async function POST(req: Request) {
   }
   const finalCategoryIds = categoryIds.filter((id) => !fullCategoryIds.includes(id));
 
+  // Instant auto-approval only ever applies the moment a brand-new profile
+  // is first created — never retroactively on a later edit, e.g. adding a
+  // category to an already-reviewed profile. A pro who holds zero final
+  // categories yet (everything they picked was full/waitlisted) has nothing
+  // to auto-approve into, so that falls through to ordinary manual review
+  // like before.
+  let autoApproved = false;
+  let autoApprovedCategoryNames: string[] = [];
+  if (!existingProfile && finalCategoryIds.length > 0) {
+    const finalCategories = await prisma.category.findMany({
+      where: { id: { in: finalCategoryIds } },
+      select: { name: true, autoApprovable: true },
+    });
+    autoApproved = finalCategories.every((c) => c.autoApprovable);
+    if (autoApproved) autoApprovedCategoryNames = finalCategories.map((c) => c.name);
+  }
+
+  // Referral attribution happens once, at creation, from the `rb_ref` cookie
+  // dropped by visiting /pro/signup?ref=<referrerProProfileId> (see
+  // components/referral-capture.tsx) — never on a later edit, so re-saving
+  // an existing profile can't attribute (or re-attribute) a referral.
+  let referredByProProfileId: string | null = null;
+  if (!existingProfile) {
+    const cookieStore = await cookies();
+    const refCookie = cookieStore.get('rb_ref')?.value;
+    if (refCookie) {
+      const referrer = await prisma.proProfile.findUnique({ where: { id: refCookie }, select: { id: true } });
+      if (referrer) referredByProProfileId = referrer.id;
+      cookieStore.delete('rb_ref');
+    }
+  }
+
   const profile = await prisma.proProfile.upsert({
     where: { userId: session.user.id },
     update: { ...profileData, serviceCity: location.city, serviceState: location.state },
-    create: { ...profileData, serviceCity: location.city, serviceState: location.state, userId: session.user.id },
+    create: {
+      ...profileData,
+      serviceCity: location.city,
+      serviceState: location.state,
+      userId: session.user.id,
+      referredByProProfileId,
+      verified: autoApproved,
+    },
   });
 
   await prisma.proProfileCategory.deleteMany({ where: { proProfileId: profile.id } });
@@ -166,22 +207,53 @@ export async function POST(req: Request) {
       );
     }
 
-    after(async () => {
-      const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true, email: true } });
-      await Promise.all(
-        admins.map((admin) => sendNewProPendingEmail({ to: admin.email, businessName: profile.businessName })),
-      );
-      await Promise.all(
-        admins.map((admin) =>
-          notify({
-            userId: admin.id,
-            type: 'NEW_PRO_PENDING',
-            title: `${profile.businessName} is awaiting verification`,
-            url: '/admin/pros',
-          }),
-        ),
-      );
-    });
+    if (autoApproved) {
+      after(async () => {
+        const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true, email: true } });
+        await Promise.all(
+          admins.map((admin) =>
+            sendNewProAutoApprovedEmail({
+              to: admin.email,
+              businessName: profile.businessName,
+              categoryNames: autoApprovedCategoryNames,
+            }),
+          ),
+        );
+        await Promise.all(
+          admins.map((admin) =>
+            notify({
+              userId: admin.id,
+              type: 'NEW_PRO_AUTO_APPROVED',
+              title: `${profile.businessName} auto-approved — ${autoApprovedCategoryNames.join(', ')}`,
+              url: '/admin/pros',
+            }),
+          ),
+        );
+      });
+      // Unlike the manual-review path, this pro is verified from the exact
+      // instant their categories are created (above), so there's no
+      // unverified pile-up window to reconcile capacity for afterward —
+      // the hasOpenCapacity check just above already reflects real-time
+      // capacity at the moment they claimed their slot.
+      await grantReferralRewardIfNeeded(profile);
+    } else {
+      after(async () => {
+        const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true, email: true } });
+        await Promise.all(
+          admins.map((admin) => sendNewProPendingEmail({ to: admin.email, businessName: profile.businessName })),
+        );
+        await Promise.all(
+          admins.map((admin) =>
+            notify({
+              userId: admin.id,
+              type: 'NEW_PRO_PENDING',
+              title: `${profile.businessName} is awaiting verification`,
+              url: '/admin/pros',
+            }),
+          ),
+        );
+      });
+    }
     if (session.user.email) {
       after(() =>
         sendProWelcomeEmail({
@@ -189,6 +261,7 @@ export async function POST(req: Request) {
           businessName: profile.businessName,
           quotePriceDollars: QUOTE_PRICE_CENTS / 100,
           subscriptionPriceDollars: SUBSCRIPTION_PRICE_CENTS / 100,
+          verifiedImmediately: autoApproved,
         }),
       );
     }

@@ -6,7 +6,9 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { PortfolioPhoto } from '@/components/portfolio-photo-uploader';
+import { cn } from '@/lib/utils';
 
+import { darkCard, darkHeading, darkOutlineButton } from './dark-theme';
 import { ProProfileForm } from './profile-form';
 
 interface CategoryOption {
@@ -76,18 +78,18 @@ export function EditProfileToggle({
 
   if (!editing) {
     return (
-      <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
+      <Button type="button" variant="outline" size="sm" className={darkOutlineButton} onClick={() => setEditing(true)}>
         Edit business profile
       </Button>
     );
   }
 
   return (
-    <Card className="mb-8">
+    <Card className={cn('mb-8', darkCard)}>
       <CardContent>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-semibold text-gray-900">Edit business profile</h2>
-          <button type="button" onClick={() => setEditing(false)} className="text-sm text-gray-500 hover:text-gray-600">
+          <h2 className={cn('font-semibold', darkHeading)}>Edit business profile</h2>
+          <button type="button" onClick={() => setEditing(false)} className="text-sm text-gray-400 hover:text-gray-300">
             Close
           </button>
         </div>
@@ -97,6 +99,7 @@ export function EditProfileToggle({
           fullCategoryIds={fullCategoryIds}
           waitlistedCategoryIds={waitlistedCategoryIds}
           onSaved={() => setEditing(false)}
+          dark
         />
       </CardContent>
     </Card>

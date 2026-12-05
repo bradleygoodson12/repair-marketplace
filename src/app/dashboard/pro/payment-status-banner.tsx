@@ -35,8 +35,8 @@ export function PaymentStatusBanner() {
     <div
       className={`mb-4 rounded-lg border px-4 py-3 text-sm ${
         shown.tone === 'success'
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-          : 'border-gray-200 bg-gray-50 text-gray-700'
+          ? 'border-green-400/30 bg-green-400/10 text-green-300'
+          : 'border-gray-800 bg-gray-900 text-gray-300'
       }`}
     >
       {shown.text}

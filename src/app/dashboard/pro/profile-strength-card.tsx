@@ -1,6 +1,9 @@
 import Link from 'next/link';
 
 import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+import { darkCard, darkHeading, darkMuted } from './dark-theme';
 
 interface ChecklistItem {
   label: string;
@@ -15,18 +18,18 @@ export function ProfileStrengthCard({ items }: { items: ChecklistItem[] }) {
   if (remaining.length === 0) return null;
 
   return (
-    <Card className="mb-4 border-brand-200 bg-brand-50/40">
+    <Card className={cn('mb-4', darkCard)}>
       <CardContent>
-        <p className="font-semibold text-gray-900">
+        <p className={cn('font-semibold', darkHeading)}>
           Strengthen your profile — {items.length - remaining.length}/{items.length} done
         </p>
-        <p className="mb-3 text-sm text-gray-600">
+        <p className={cn('mb-3 text-sm', darkMuted)}>
           Pros with a complete profile get noticed and chosen more often.
         </p>
         <ul className="flex flex-col gap-1.5">
           {remaining.map((item) => (
             <li key={item.label}>
-              <Link href={item.href} className="text-sm font-medium text-brand-700 hover:underline">
+              <Link href={item.href} className="text-sm font-medium text-brand-400 hover:underline">
                 + {item.label}
               </Link>
             </li>

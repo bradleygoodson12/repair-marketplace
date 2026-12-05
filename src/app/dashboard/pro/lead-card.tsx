@@ -9,6 +9,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { PayQuoteFeeButton } from '@/components/pay-quote-fee-button';
+import { cn } from '@/lib/utils';
+
+import { darkBadgeClassFor, darkCard, darkOutlineButton } from './dark-theme';
 
 interface QuickQuoteTemplate {
   id: string;
@@ -76,33 +79,33 @@ export function LeadCard({
   }
 
   return (
-    <Card className="transition-all hover:border-brand-300 hover:shadow-md">
+    <Card className={cn(darkCard, 'transition-all hover:border-brand-400/50')}>
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <Link href={`/requests/${request.id}`} className="min-w-0 flex-1">
             <div className="mb-1 flex items-center gap-2">
-              <span className="text-sm text-gray-500">
+              <span className="text-sm text-gray-400">
                 {request.category.icon} {request.category.name}
               </span>
-              <Badge status={request.status} />
+              <Badge status={request.status} className={darkBadgeClassFor(request.status)} />
               {request.postedAsAgent && (
-                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+                <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-xs font-medium text-amber-300">
                   Agent referral
                 </span>
               )}
               {request.payAtCloseRequested && (
-                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800">
+                <span className="rounded-full border border-brand-400/30 bg-brand-400/10 px-2 py-0.5 text-xs font-medium text-brand-300">
                   Open to pay-at-close
                 </span>
               )}
-              {myQuote && !paymentPending && <span className="text-xs font-medium text-brand-600">You quoted</span>}
+              {myQuote && !paymentPending && <span className="text-xs font-medium text-brand-400">You quoted</span>}
               {paymentPending && (
-                <span className="text-xs font-medium text-amber-600">Payment pending</span>
+                <span className="text-xs font-medium text-amber-300">Payment pending</span>
               )}
             </div>
-            <p className="font-semibold text-gray-900 hover:underline">{request.title}</p>
+            <p className="font-semibold text-white hover:underline">{request.title}</p>
             {!hideLocation && (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-400">
                 {request.property.city}, {request.property.state} {request.property.zip}
                 {distance !== null && ` · ${distance.toFixed(1)} mi away`}
               </p>
@@ -115,11 +118,17 @@ export function LeadCard({
                   type="button"
                   disabled={declining}
                   onClick={handleDecline}
-                  className="text-sm font-medium text-gray-500 hover:text-gray-600 disabled:opacity-50"
+                  className="text-sm font-medium text-gray-400 hover:text-gray-300 disabled:opacity-50"
                 >
                   {declining ? 'Declining…' : 'Not interested'}
                 </button>
-                <Button type="button" size="sm" variant="outline" onClick={() => setQuoting((q) => !q)}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className={darkOutlineButton}
+                  onClick={() => setQuoting((q) => !q)}
+                >
                   {quoting ? 'Cancel' : 'Quick quote'}
                 </Button>
               </>
@@ -128,13 +137,18 @@ export function LeadCard({
           </div>
         </div>
         {quoting && !myQuote && (
-          <div className="border-t border-gray-100 pt-3">
-            <QuoteForm
-              requestId={request.id}
-              defaultMessage={defaultMessage}
-              defaultDurationDays={defaultDurationDays}
-              templates={templates}
-            />
+          <div className="border-t border-gray-800 pt-3">
+            {/* QuoteForm is shared with the (still light-mode) full request page,
+                so it keeps its native light styling here, set off as its own
+                panel rather than reskinned to match the dark card around it. */}
+            <div className="rounded-lg border border-gray-800 bg-white p-4">
+              <QuoteForm
+                requestId={request.id}
+                defaultMessage={defaultMessage}
+                defaultDurationDays={defaultDurationDays}
+                templates={templates}
+              />
+            </div>
           </div>
         )}
       </CardContent>

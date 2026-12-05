@@ -6,7 +6,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
-import { formatCents, formatDate } from '@/lib/utils';
+import { cn, formatCents, formatDate } from '@/lib/utils';
+
+import { darkCard, darkHeading, darkMuted } from '../dark-theme';
 
 export default async function ProReceiptsPage() {
   const session = await getServerSession(authOptions);
@@ -37,20 +39,20 @@ export default async function ProReceiptsPage() {
     <div className="mx-auto max-w-3xl px-4 py-12">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Receipts</h1>
-          <p className="text-sm text-gray-500">
+          <h1 className={cn('text-2xl font-bold', darkHeading)}>Receipts</h1>
+          <p className={cn('text-sm', darkMuted)}>
             Every fee Repair Bee has charged you, with a Stripe-generated invoice for your records.
           </p>
         </div>
-        <Link href="/dashboard/pro" className="text-sm font-medium text-brand-600 hover:underline">
+        <Link href="/dashboard/pro" className="text-sm font-medium text-brand-400 hover:underline">
           Back to dashboard
         </Link>
       </div>
 
       {loadError && (
-        <Card className="mb-4 border-red-200 bg-red-50">
+        <Card className="mb-4 border-red-400/30 bg-red-400/5">
           <CardContent>
-            <p className="text-sm text-red-700">
+            <p className="text-sm text-red-300">
               Couldn&apos;t load your receipts right now — try again shortly.
             </p>
           </CardContent>
@@ -58,17 +60,17 @@ export default async function ProReceiptsPage() {
       )}
 
       {!loadError && invoices.length === 0 ? (
-        <p className="text-gray-500">No paid fees yet — receipts show up here once you&apos;ve been charged.</p>
+        <p className={darkMuted}>No paid fees yet — receipts show up here once you&apos;ve been charged.</p>
       ) : (
         <div className="flex flex-col gap-2">
           {invoices.map((invoice) => (
-            <Card key={invoice.id}>
+            <Card key={invoice.id} className={darkCard}>
               <CardContent className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="font-semibold text-gray-900">
+                  <p className="font-semibold text-white">
                     {invoice.lines.data[0]?.description || invoice.description || 'Repair Bee fee'}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-400">
                     {invoice.status_transitions.paid_at
                       ? formatDate(new Date(invoice.status_transitions.paid_at * 1000))
                       : formatDate(new Date(invoice.created * 1000))}
@@ -76,13 +78,13 @@ export default async function ProReceiptsPage() {
                   </p>
                 </div>
                 <div className="flex flex-shrink-0 items-center gap-4">
-                  <span className="text-sm font-medium text-gray-700">{formatCents(invoice.amount_paid)}</span>
+                  <span className="text-sm font-medium text-gray-300">{formatCents(invoice.amount_paid)}</span>
                   {invoice.invoice_pdf && (
                     <a
                       href={invoice.invoice_pdf}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-medium text-brand-600 hover:underline"
+                      className="text-sm font-medium text-brand-400 hover:underline"
                     >
                       Download PDF
                     </a>

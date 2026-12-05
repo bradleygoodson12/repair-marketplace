@@ -57,6 +57,14 @@ export default function HowItWorksPage() {
           <p className="mx-auto mt-3 max-w-xl text-lg text-gray-300">
             A straightforward path for homeowners to get repairs done, and for pros to grow their business.
           </p>
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            className="mx-auto mt-10 w-full max-w-2xl rounded-xl border border-gray-800"
+          >
+            <source src="/pro-explainer.mp4" type="video/mp4" />
+          </video>
         </div>
       </section>
 

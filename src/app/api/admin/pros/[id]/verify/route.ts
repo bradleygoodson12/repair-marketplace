@@ -6,6 +6,7 @@ import { offerNextWaitlistSpot, reconcileCapacityAfterActivation } from '@/lib/c
 import { sendProVerifiedEmail } from '@/lib/email';
 import { notify } from '@/lib/notify';
 import { prisma } from '@/lib/prisma';
+import { grantReferralRewardIfNeeded } from '@/lib/referral-reward';
 
 const schema = z.object({ verified: z.boolean() });
 
@@ -49,6 +50,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         ),
       );
     }
+
+    await grantReferralRewardIfNeeded(existing);
   }
 
   // Losing verification vacates every category slot this pro held — offer

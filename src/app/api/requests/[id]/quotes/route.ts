@@ -74,7 +74,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // the only time firstQuoteFreeUsedAt gets set.
   const keptFromPromo = !isActiveSubscriber && !!existingQuote?.feeWaivedAsPromo;
   const grantingFreePassNow = !isActiveSubscriber && !keptFromPromo && !proProfile.firstQuoteFreeUsedAt;
-  const feeWaivedAsPromo = keptFromPromo || grantingFreePassNow;
+  // Referral credits (earned by referring other pros — see
+  // api/admin/pros/[id]/verify/route.ts) are spent QUOTE_PRICE_CENTS at a
+  // time, lowest priority after the one-time free pass so the free pass
+  // isn't wasted on a pro who also happens to have credit.
+  const grantingReferralCreditNow =
+    !isActiveSubscriber && !keptFromPromo && !grantingFreePassNow && proProfile.quoteCreditCents >= QUOTE_PRICE_CENTS;
+  const feeWaivedAsPromo = keptFromPromo || grantingFreePassNow || grantingReferralCreditNow;
   const quoteFeeRequiredCents = isActiveSubscriber || feeWaivedAsPromo ? null : QUOTE_PRICE_CENTS;
   const keepsPriorPayment = !!existingQuote?.quoteFeePaidAt && existingQuote.quoteFeeRequiredCents === quoteFeeRequiredCents;
   // Only notify the customer the first time their quote becomes visible —
@@ -102,6 +108,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   if (grantingFreePassNow) {
     await prisma.proProfile.update({ where: { id: proProfile.id }, data: { firstQuoteFreeUsedAt: new Date() } });
+  }
+  if (grantingReferralCreditNow) {
+    await prisma.proProfile.update({
+      where: { id: proProfile.id },
+      data: { quoteCreditCents: { decrement: QUOTE_PRICE_CENTS } },
+    });
   }
 
   // Fee owed and not yet paid — the quote exists but stays hidden from the
@@ -170,7 +182,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           propertyAddress,
           requestId: request.id,
           feeChargedCents: null,
-          firstQuoteFreePromo: feeWaivedAsPromo,
+          // keptFromPromo can't reach this branch: it requires the existing
+          // quote to already have had quoteFeeRequiredCents null, which
+          // would already make `wasLive` true above — so whichever of these
+          // two is true here reflects a promo being spent for the first
+          // time just now, not an edit to an already-waived quote.
+          waiverReason: grantingFreePassNow ? 'FIRST_QUOTE_FREE' : grantingReferralCreditNow ? 'REFERRAL_CREDIT' : undefined,
         }),
       );
     }

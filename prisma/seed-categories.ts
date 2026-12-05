@@ -9,7 +9,16 @@ const prisma = new PrismaClient();
 
 async function main() {
   const categories = await Promise.all(
-    CATEGORIES.map((c) => prisma.category.upsert({ where: { slug: c.slug }, update: {}, create: c })),
+    CATEGORIES.map((c) =>
+      prisma.category.upsert({
+        where: { slug: c.slug },
+        // Only autoApprovable is synced on an existing row — name/icon/
+        // description stay create-only in case they were ever hand-edited
+        // directly in the DB, same as before this field existed.
+        update: { autoApprovable: c.autoApprovable },
+        create: c,
+      }),
+    ),
   );
   console.log('Categories seeded:', categories.length);
 }

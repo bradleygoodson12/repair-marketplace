@@ -5,6 +5,9 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+import { darkCardAccent, darkHeading, darkMuted } from './dark-theme';
 
 interface OfferedEntry {
   id: string;
@@ -37,13 +40,13 @@ export function WaitlistOfferCard({ offers }: { offers: OfferedEntry[] }) {
   return (
     <div className="mb-4 flex flex-col gap-3">
       {offers.map((offer) => (
-        <Card key={offer.id} className="border-brand-300 bg-brand-50">
+        <Card key={offer.id} className={darkCardAccent}>
           <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="mb-1 font-bold text-gray-900">
+              <h2 className={cn('mb-1 font-bold', darkHeading)}>
                 A {offer.categoryName} spot opened up in {offer.city}, {offer.state}!
               </h2>
-              <p className="text-sm text-gray-600">
+              <p className={cn('text-sm', darkMuted)}>
                 Claim it by {new Date(offer.offerExpiresAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}{' '}
                 or it goes to the next pro on the waitlist.
               </p>
@@ -56,7 +59,7 @@ export function WaitlistOfferCard({ offers }: { offers: OfferedEntry[] }) {
                 type="button"
                 disabled={loadingId === offer.id}
                 onClick={() => handleAction(offer.id, 'decline')}
-                className="text-sm font-medium text-gray-500 hover:underline disabled:opacity-50"
+                className="text-sm font-medium text-gray-400 hover:underline disabled:opacity-50"
               >
                 Decline
               </button>
@@ -64,7 +67,7 @@ export function WaitlistOfferCard({ offers }: { offers: OfferedEntry[] }) {
           </CardContent>
         </Card>
       ))}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
     </div>
   );
 }
