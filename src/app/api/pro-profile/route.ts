@@ -1,4 +1,5 @@
 import { getServerSession } from 'next-auth';
+import { cookies } from 'next/headers';
 import { after, NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -88,10 +89,31 @@ export async function POST(req: Request) {
   }
   const finalCategoryIds = categoryIds.filter((id) => !fullCategoryIds.includes(id));
 
+  // Referral attribution happens once, at creation, from the `rb_ref` cookie
+  // dropped by visiting /pro/signup?ref=<referrerProProfileId> (see
+  // components/referral-capture.tsx) — never on a later edit, so re-saving
+  // an existing profile can't attribute (or re-attribute) a referral.
+  let referredByProProfileId: string | null = null;
+  if (!existingProfile) {
+    const cookieStore = await cookies();
+    const refCookie = cookieStore.get('rb_ref')?.value;
+    if (refCookie) {
+      const referrer = await prisma.proProfile.findUnique({ where: { id: refCookie }, select: { id: true } });
+      if (referrer) referredByProProfileId = referrer.id;
+      cookieStore.delete('rb_ref');
+    }
+  }
+
   const profile = await prisma.proProfile.upsert({
     where: { userId: session.user.id },
     update: { ...profileData, serviceCity: location.city, serviceState: location.state },
-    create: { ...profileData, serviceCity: location.city, serviceState: location.state, userId: session.user.id },
+    create: {
+      ...profileData,
+      serviceCity: location.city,
+      serviceState: location.state,
+      userId: session.user.id,
+      referredByProProfileId,
+    },
   });
 
   await prisma.proProfileCategory.deleteMany({ where: { proProfileId: profile.id } });

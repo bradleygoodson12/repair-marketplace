@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { HeroGlowBackground } from '@/components/hero-glow-background';
+import { ReferralCapture } from '@/components/referral-capture';
 import { QUOTE_PRICE_CENTS, SUBSCRIPTION_PRICE_CENTS } from '@/lib/pricing';
 
 const steps = [
@@ -16,6 +18,9 @@ export default function ProSignupLandingPage() {
 
   return (
     <div>
+      <Suspense fallback={null}>
+        <ReferralCapture />
+      </Suspense>
       <section className="relative overflow-hidden bg-gray-950">
         <div
           aria-hidden

@@ -30,7 +30,9 @@ type NotificationType =
   | 'WAITLIST_SPOT_OFFERED'
   | 'REQUEST_EXPIRING_SOON'
   | 'REQUEST_EXPIRED'
-  | 'ACCOUNT_TYPE_CHANGED';
+  | 'ACCOUNT_TYPE_CHANGED'
+  | 'REVIEW_REQUESTED'
+  | 'REFERRAL_REWARD_GRANTED';
 
 // In-app notifications are best-effort, same spirit as the email sends they
 // usually run alongside — a failure here should never break the request

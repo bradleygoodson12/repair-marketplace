@@ -239,10 +239,27 @@ model ProProfile {
   licenseDocumentUrls String[] @default([])
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+  // Referral program: set once, at profile creation, from the `rb_ref`
+  // cookie dropped by visiting /pro/signup?ref=<referrerProProfileId> — see
+  // api/pro-profile/route.ts. Never changed after creation, so a later
+  // profile edit can't retroactively attribute (or un-attribute) a referral.
+  referredByProProfileId String?
+  // Set the moment the referral reward is actually granted (on the
+  // *referred* pro's own row, not the referrer's) — the one guard against
+  // double-granting if an admin ever toggles verified off then on again.
+  referralRewardGrantedAt DateTime?
+  // Earned by referring other pros who go on to get verified, spent
+  // QUOTE_PRICE_CENTS at a time in place of the per-quote fee (see
+  // api/requests/[id]/quotes/route.ts) — meaningful only in pay-per-quote
+  // billing mode; an active subscriber's referral reward is applied as a
+  // Stripe balance credit instead (see api/admin/pros/[id]/verify/route.ts).
+  quoteCreditCents  Int      @default(0)
 
   user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   categories ProProfileCategory[]
   quotes     Quote[]
+  referredByProProfile ProProfile?  @relation("ProReferrals", fields: [referredByProProfileId], references: [id], onDelete: SetNull)
+  referrals            ProProfile[] @relation("ProReferrals")
   reviews    Review[]            @relation("ReviewsReceived")
   quickQuoteTemplates QuickQuoteTemplate[]
   waitlistEntries     CategoryWaitlistEntry[]
@@ -545,6 +562,11 @@ model Booking {
   // scheduledDate — cleared whenever scheduledDate changes, so moving the
   // appointment re-arms the reminder instead of silently staying sent.
   reminderSentAt        DateTime?
+  // Set the moment the "please leave a review" email goes out, right when
+  // the booking is marked COMPLETED — the complete route's own re-complete
+  // guard already makes that a one-time transition, so this is mostly for
+  // visibility/querying rather than de-duplication.
+  reviewRequestSentAt   DateTime?
 
   request ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
   quote   Quote          @relation(fields: [quoteId], references: [id], onDelete: Cascade)

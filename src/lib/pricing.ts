@@ -9,3 +9,10 @@
 // read as a no-brainer over pay-per-quote, which is the preferred default.
 export const SUBSCRIPTION_PRICE_CENTS = 2000; // $20/month
 export const QUOTE_PRICE_CENTS = 500; // $5/quote, pay only when you send one
+
+// Referral program: a pro earns this once a pro they referred is verified.
+// Applied as a Stripe balance credit (one free month, since it matches
+// SUBSCRIPTION_PRICE_CENTS) for an active subscriber, or as quote credits
+// (spent QUOTE_PRICE_CENTS at a time) otherwise — see
+// api/admin/pros/[id]/verify/route.ts and api/requests/[id]/quotes/route.ts.
+export const REFERRAL_REWARD_CENTS = 2000; // $20

@@ -8,6 +8,7 @@ import { authOptions } from '@/lib/auth';
 import { deriveServiceLocation, getFullCategoryIds } from '@/lib/capacity';
 import { QUOTE_PRICE_CENTS, SUBSCRIPTION_PRICE_CENTS } from '@/lib/pricing';
 import { prisma } from '@/lib/prisma';
+import { siteUrl } from '@/lib/site';
 import { cn, formatDate, formatQuoteAmount } from '@/lib/utils';
 import { zipDistanceMiles } from '@/lib/zip';
 
@@ -21,6 +22,7 @@ import { ProfileStrengthCard } from './profile-strength-card';
 import { ProProfileForm } from './profile-form';
 import { QuoteDefaultsForm } from './quote-defaults-form';
 import { QuickQuoteTemplatesCard } from './quick-quote-templates-card';
+import { ReferralCard } from './referral-card';
 import { SubscriptionCard } from './subscription-card';
 import { WaitlistOfferCard } from './waitlist-offer-card';
 
@@ -116,6 +118,11 @@ export default async function ProDashboardPage() {
       where: { userId: session.user.id, type: 'NEW_MESSAGE', read: false },
     }),
   ]);
+
+  const referrals = await prisma.proProfile.findMany({
+    where: { referredByProProfileId: proProfile.id },
+    select: { businessName: true, verified: true, referralRewardGrantedAt: true },
+  });
 
   // Backfill for any profile saved before serviceCity/serviceState existed.
   let serviceCity = proProfile.serviceCity;
@@ -339,6 +346,18 @@ export default async function ProDashboardPage() {
         detailsSubmitted={proProfile.stripeConnectDetailsSubmitted}
         hasStartedOnboarding={!!proProfile.stripeConnectAccountId}
       />
+
+      <div className="mb-8">
+        <ReferralCard
+          referralUrl={`${siteUrl()}/pro/signup?ref=${proProfile.id}`}
+          quoteCreditCents={proProfile.quoteCreditCents}
+          referrals={referrals.map((r) => ({
+            businessName: r.businessName,
+            verified: r.verified,
+            rewardGranted: !!r.referralRewardGrantedAt,
+          }))}
+        />
+      </div>
 
       <div id="quote-defaults" className="scroll-mt-20">
         <QuoteDefaultsForm

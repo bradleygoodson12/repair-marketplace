@@ -257,14 +257,19 @@ export async function sendQuoteConfirmationEmail(params: {
   propertyAddress: string;
   requestId: string;
   feeChargedCents: number | null;
-  firstQuoteFreePromo?: boolean;
+  // Why no fee was charged, when feeChargedCents is null — distinct copy
+  // per reason so a referral-credit-covered quote doesn't get told it was
+  // this pro's "first quote" when it may well not be.
+  waiverReason?: 'FIRST_QUOTE_FREE' | 'REFERRAL_CREDIT';
 }) {
   const url = `${origin()}/requests/${params.requestId}`;
   const feeHtml = params.feeChargedCents
     ? `<p style="margin:0;">You were charged <strong>${formatCents(params.feeChargedCents)}</strong> for this quote — here's your receipt for your records.</p>`
-    : params.firstQuoteFreePromo
+    : params.waiverReason === 'FIRST_QUOTE_FREE'
       ? `<p style="margin:0; color:#71717a;">No quote fee was charged — your first quote on Repair Bee is on us!</p>`
-      : `<p style="margin:0; color:#71717a;">No quote fee was charged — this one's covered by your subscription.</p>`;
+      : params.waiverReason === 'REFERRAL_CREDIT'
+        ? `<p style="margin:0; color:#71717a;">No quote fee was charged — covered by your referral credits.</p>`
+        : `<p style="margin:0; color:#71717a;">No quote fee was charged — this one's covered by your subscription.</p>`;
   await sendEmail(
     params.to,
     `Receipt for your quote — "${params.requestTitle}"`,
@@ -1018,6 +1023,51 @@ export async function sendSupportConfirmationEmail(params: { to: string; name: s
        <p style="margin:0;">Thanks for reaching out to Repair Bee support — we got your message and will get back to you soon, usually within a day or two.</p>`,
       origin(),
       'Back to Repair Bee',
+    ),
+  );
+}
+
+// Fires once, right when a booking is marked COMPLETED (see
+// api/bookings/[id]/complete/route.ts) — never on a mere quote or on a
+// booking that's merely scheduled, so a pro who never actually got the job
+// never triggers this for the customer.
+export async function sendReviewRequestEmail(params: {
+  to: string;
+  requestTitle: string;
+  businessName: string;
+  requestId: string;
+}) {
+  const url = `${origin()}/requests/${params.requestId}`;
+  await sendEmail(
+    params.to,
+    `How did it go with ${params.businessName}?`,
+    layout(
+      'How did it go?',
+      `<p style="margin:0 0 14px;"><strong>${params.businessName}</strong> marked "${params.requestTitle}" as complete. Mind leaving a quick review? It takes under a minute and helps other homeowners pick a pro with confidence.</p>`,
+      url,
+      'Leave a review',
+    ),
+  );
+}
+
+// Fires once per referred pro, the moment they're verified (see
+// api/admin/pros/[id]/verify/route.ts) — never for a pro who signed up
+// without a referral link, and never twice for the same referral.
+export async function sendReferralRewardEmail(params: {
+  to: string;
+  referredBusinessName: string;
+  rewardDescription: string;
+}) {
+  const url = `${origin()}/dashboard/pro`;
+  await sendEmail(
+    params.to,
+    `You earned a referral reward — ${params.referredBusinessName} is verified`,
+    layout(
+      'Your referral paid off',
+      `<p style="margin:0 0 14px;"><strong>${params.referredBusinessName}</strong>, the pro you referred, just got verified on Repair Bee.</p>
+       <p style="margin:0;">As a thank-you, ${params.rewardDescription}. Keep sharing your referral link from your dashboard — there's no limit to how many times this can add up.</p>`,
+      url,
+      'View your dashboard',
     ),
   );
 }
