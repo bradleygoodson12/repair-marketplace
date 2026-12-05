@@ -8,6 +8,9 @@ import { Input, Textarea } from '@/components/ui/input';
 import { PhotoUploader } from '@/components/photo-uploader';
 import { MultiFileUploader } from '@/components/multi-file-uploader';
 import { PortfolioPhotoUploader, type PortfolioPhoto } from '@/components/portfolio-photo-uploader';
+import { cn } from '@/lib/utils';
+
+import { darkInput } from './dark-theme';
 
 interface CategoryOption {
   id: string;
@@ -36,12 +39,17 @@ export function ProProfileForm({
   fullCategoryIds = [],
   waitlistedCategoryIds = [],
   onSaved,
+  dark = false,
 }: {
   categories: CategoryOption[];
   initialValues?: ProfileValues;
   fullCategoryIds?: string[];
   waitlistedCategoryIds?: string[];
   onSaved?: () => void;
+  // Set by dashboard/pro call sites only — this form is also used from the
+  // (light-mode) admin "create pro profile" flow, so it defaults to its
+  // original light styling and only switches to dark when asked.
+  dark?: boolean;
 }) {
   const router = useRouter();
   const [businessName, setBusinessName] = useState(initialValues?.businessName ?? '');
@@ -64,6 +72,13 @@ export function ProProfileForm({
   const [loading, setLoading] = useState(false);
   const [joinedWaitlistIds, setJoinedWaitlistIds] = useState<string[]>(waitlistedCategoryIds);
   const [joiningWaitlistId, setJoiningWaitlistId] = useState<string | null>(null);
+
+  const labelClass = cn('mb-1 block text-sm font-medium', dark ? 'text-gray-300' : 'text-gray-700');
+  const mutedTextClass = dark ? 'text-gray-400' : 'text-gray-500';
+  const smallMutedClass = cn('text-xs font-medium', mutedTextClass);
+  const checkboxLabelClass = cn('flex items-center gap-2 text-sm', dark ? 'text-gray-300' : 'text-gray-700');
+  const checkboxClass = cn('h-4 w-4 rounded', dark ? 'border-gray-600 bg-gray-950' : 'border-gray-300');
+  const inputClass = dark ? darkInput : undefined;
 
   function toggleCategory(id: string) {
     if (fullCategoryIds.includes(id) && !categoryIds.includes(id)) return;
@@ -135,24 +150,30 @@ export function ProProfileForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div id="profile-photo" className="scroll-mt-20">
-        <span className="mb-1 block text-sm font-medium text-gray-700">Business photo (optional)</span>
-        <PhotoUploader value={photoUrls} onChange={setPhotoUrls} max={1} />
+        <span className={labelClass}>Business photo (optional)</span>
+        <PhotoUploader value={photoUrls} onChange={setPhotoUrls} max={1} dark={dark} />
       </div>
       <div>
-        <label htmlFor="pro-business-name" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="pro-business-name" className={labelClass}>
           Business name
         </label>
-        <Input id="pro-business-name" required value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
+        <Input
+          id="pro-business-name"
+          required
+          value={businessName}
+          onChange={(e) => setBusinessName(e.target.value)}
+          className={inputClass}
+        />
       </div>
       <div>
-        <label htmlFor="pro-bio" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="pro-bio" className={labelClass}>
           Bio
         </label>
-        <Textarea id="pro-bio" required rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
+        <Textarea id="pro-bio" required rows={3} value={bio} onChange={(e) => setBio(e.target.value)} className={inputClass} />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label htmlFor="pro-years-experience" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="pro-years-experience" className={labelClass}>
             Years experience
           </label>
           <Input
@@ -162,24 +183,38 @@ export function ProProfileForm({
             required
             value={yearsExperience}
             onChange={(e) => setYearsExperience(e.target.value)}
+            className={inputClass}
           />
         </div>
         <div>
-          <label htmlFor="pro-hourly-rate" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="pro-hourly-rate" className={labelClass}>
             Hourly rate ($)
           </label>
-          <Input id="pro-hourly-rate" type="number" min="0" value={hourlyRate} onChange={(e) => setHourlyRate(e.target.value)} />
+          <Input
+            id="pro-hourly-rate"
+            type="number"
+            min="0"
+            value={hourlyRate}
+            onChange={(e) => setHourlyRate(e.target.value)}
+            className={inputClass}
+          />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label htmlFor="pro-service-zip" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="pro-service-zip" className={labelClass}>
             Service zip code
           </label>
-          <Input id="pro-service-zip" required value={serviceZip} onChange={(e) => setServiceZip(e.target.value)} />
+          <Input
+            id="pro-service-zip"
+            required
+            value={serviceZip}
+            onChange={(e) => setServiceZip(e.target.value)}
+            className={inputClass}
+          />
         </div>
         <div>
-          <label htmlFor="pro-service-radius" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="pro-service-radius" className={labelClass}>
             Service radius (miles)
           </label>
           <Input
@@ -189,15 +224,18 @@ export function ProProfileForm({
             required
             value={serviceRadiusMiles}
             onChange={(e) => setServiceRadiusMiles(e.target.value)}
+            className={inputClass}
           />
         </div>
       </div>
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <span className="block text-sm font-medium text-gray-700">Service categories</span>
-          <span className="text-xs font-medium text-gray-500">{categoryIds.length} selected</span>
+          <span className={cn('block text-sm font-medium', dark ? 'text-gray-300' : 'text-gray-700')}>
+            Service categories
+          </span>
+          <span className={smallMutedClass}>{categoryIds.length} selected</span>
         </div>
-        <p className="mb-2 text-xs text-gray-500">
+        <p className={cn('mb-2 text-xs', mutedTextClass)}>
           Select every category you're qualified and legally able to perform — not just your main trade. Leads are
           matched by category, so a fuller list means more matching leads. Only select a category if you can legally
           and safely do that work in your state (some, like electrical or HVAC, typically require a license — check
@@ -213,17 +251,23 @@ export function ProProfileForm({
               return (
                 <span
                   key={c.id}
-                  className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-sm text-gray-500"
+                  className={cn(
+                    'flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm',
+                    dark ? 'border-gray-700 bg-gray-800 text-gray-400' : 'border-gray-200 bg-gray-50 text-gray-500',
+                  )}
                 >
                   {c.name} · Full
                   {isWaitlisted ? (
-                    <span className="font-medium text-gray-500">On waitlist</span>
+                    <span className={cn('font-medium', mutedTextClass)}>On waitlist</span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleJoinWaitlist(c.id)}
                       disabled={joiningWaitlistId === c.id}
-                      className="font-medium text-brand-600 hover:underline disabled:opacity-50"
+                      className={cn(
+                        'font-medium hover:underline disabled:opacity-50',
+                        dark ? 'text-brand-400' : 'text-brand-600',
+                      )}
                     >
                       {joiningWaitlistId === c.id ? 'Joining…' : 'Join waitlist'}
                     </button>
@@ -237,9 +281,16 @@ export function ProProfileForm({
                 type="button"
                 key={c.id}
                 onClick={() => toggleCategory(c.id)}
-                className={`rounded-full border px-3 py-1 text-sm ${
-                  selected ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-gray-300 text-gray-600'
-                }`}
+                className={cn(
+                  'rounded-full border px-3 py-1 text-sm',
+                  selected
+                    ? dark
+                      ? 'border-brand-400 bg-brand-400/10 text-brand-300'
+                      : 'border-brand-500 bg-brand-50 text-brand-700'
+                    : dark
+                      ? 'border-gray-700 text-gray-400'
+                      : 'border-gray-300 text-gray-600',
+                )}
               >
                 {c.name}
               </button>
@@ -247,35 +298,35 @@ export function ProProfileForm({
           })}
         </div>
       </div>
-      <div id="license-insurance" className="scroll-mt-20 rounded-lg border border-gray-200 p-4">
-        <span className="mb-1 block text-sm font-medium text-gray-700">License &amp; insurance</span>
-        <p className="mb-3 text-xs text-gray-500">
+      <div id="license-insurance" className={cn('scroll-mt-20 rounded-lg border p-4', dark ? 'border-gray-800' : 'border-gray-200')}>
+        <span className={labelClass}>License &amp; insurance</span>
+        <p className={cn('mb-3 text-xs', mutedTextClass)}>
           Many trades (plumbing, electrical, HVAC, etc.) require a state license — requirements vary by state, so
           check your own state's rules. These are self-reported and shown on your public profile; Repair Bee
           doesn't verify them.
         </p>
         <div className="flex flex-col gap-2">
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className={checkboxLabelClass}>
             <input
               type="checkbox"
               checked={isLicensed}
               onChange={(e) => setIsLicensed(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300"
+              className={checkboxClass}
             />
             I am licensed for the trades I offer
           </label>
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className={checkboxLabelClass}>
             <input
               type="checkbox"
               checked={isInsured}
               onChange={(e) => setIsInsured(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300"
+              className={checkboxClass}
             />
             I carry general liability insurance
           </label>
         </div>
         <div className="mt-3">
-          <label htmlFor="pro-license-number" className="mb-1 block text-sm font-medium text-gray-700">
+          <label htmlFor="pro-license-number" className={labelClass}>
             License number (optional)
           </label>
           <Input
@@ -283,27 +334,28 @@ export function ProProfileForm({
             placeholder="e.g. SC-HVAC-10234"
             value={licenseNumber}
             onChange={(e) => setLicenseNumber(e.target.value)}
+            className={inputClass}
           />
         </div>
         <div className="mt-3">
-          <span className="mb-1 block text-sm font-medium text-gray-700">Supporting documents (optional)</span>
-          <p className="mb-2 text-xs text-gray-500">
+          <span className={labelClass}>Supporting documents (optional)</span>
+          <p className={cn('mb-2 text-xs', mutedTextClass)}>
             License copy, certificate of insurance, etc. — for our team to spot-check, never shown publicly.
           </p>
-          <MultiFileUploader value={licenseDocumentUrls} onChange={setLicenseDocumentUrls} max={5} />
+          <MultiFileUploader value={licenseDocumentUrls} onChange={setLicenseDocumentUrls} max={5} dark={dark} />
         </div>
       </div>
       <div id="portfolio-photos" className="scroll-mt-20">
-        <span className="mb-1 block text-sm font-medium text-gray-700">Portfolio photos (optional)</span>
-        <p className="mb-2 text-xs text-gray-500">
+        <span className={labelClass}>Portfolio photos (optional)</span>
+        <p className={cn('mb-2 text-xs', mutedTextClass)}>
           {initialValues
             ? 'Show customers examples of your past work.'
             : 'Pros who add a few photos of past jobs get noticed and chosen more often — add some now to start strong.'}
         </p>
-        <PortfolioPhotoUploader value={portfolioPhotos} onChange={setPortfolioPhotos} max={12} />
+        <PortfolioPhotoUploader value={portfolioPhotos} onChange={setPortfolioPhotos} max={12} dark={dark} />
       </div>
-      {notice && <p className="text-sm text-amber-700">{notice}</p>}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {notice && <p className={cn('text-sm', dark ? 'text-amber-300' : 'text-amber-700')}>{notice}</p>}
+      {error && <p className={cn('text-sm', dark ? 'text-red-400' : 'text-red-600')}>{error}</p>}
       <Button type="submit" disabled={loading}>
         {loading ? 'Saving…' : initialValues ? 'Save changes' : 'Save profile'}
       </Button>

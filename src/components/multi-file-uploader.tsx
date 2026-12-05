@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { AttachmentThumb } from '@/components/attachment-thumb';
+import { cn } from '@/lib/utils';
 
 interface MultiFileUploaderProps {
   value: string[];
@@ -12,11 +13,15 @@ interface MultiFileUploaderProps {
   // when this instance is mainly for snapping a new photo, not browsing to
   // an existing file (e.g. a report someone already has saved).
   preferCamera?: boolean;
+  // Set by dark-themed call sites (currently just the pro dashboard) — this
+  // component is also used from light-mode flows, so it defaults to its
+  // original light styling.
+  dark?: boolean;
 }
 
 const ACCEPTED_TYPES = 'application/pdf,image/jpeg,image/png,image/webp,image/gif';
 
-export function MultiFileUploader({ value, onChange, max = 10, preferCamera = false }: MultiFileUploaderProps) {
+export function MultiFileUploader({ value, onChange, max = 10, preferCamera = false, dark = false }: MultiFileUploaderProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,7 +63,12 @@ export function MultiFileUploader({ value, onChange, max = 10, preferCamera = fa
           <AttachmentThumb key={url} url={url} onRemove={() => onChange(value.filter((u) => u !== url))} />
         ))}
         {value.length < max && (
-          <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 px-2 text-center text-xs text-gray-500 hover:border-brand-500 hover:text-brand-600">
+          <label
+            className={cn(
+              'flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-2 text-center text-xs hover:border-brand-500',
+              dark ? 'border-gray-700 text-gray-400 hover:text-brand-400' : 'border-gray-300 text-gray-500 hover:text-brand-600',
+            )}
+          >
             {uploading ? 'Uploading…' : '+ Add file'}
             <input
               type="file"
@@ -72,8 +82,10 @@ export function MultiFileUploader({ value, onChange, max = 10, preferCamera = fa
           </label>
         )}
       </div>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      <p className="mt-2 text-xs text-gray-500">PDFs or photos, up to {max} files, 4MB each.</p>
+      {error && <p className={cn('mt-2 text-sm', dark ? 'text-red-400' : 'text-red-600')}>{error}</p>}
+      <p className={cn('mt-2 text-xs', dark ? 'text-gray-400' : 'text-gray-500')}>
+        PDFs or photos, up to {max} files, 4MB each.
+      </p>
     </div>
   );
 }

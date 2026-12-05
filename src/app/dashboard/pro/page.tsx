@@ -8,11 +8,12 @@ import { authOptions } from '@/lib/auth';
 import { deriveServiceLocation, getFullCategoryIds } from '@/lib/capacity';
 import { QUOTE_PRICE_CENTS, SUBSCRIPTION_PRICE_CENTS } from '@/lib/pricing';
 import { prisma } from '@/lib/prisma';
-import { formatDate, formatQuoteAmount } from '@/lib/utils';
+import { cn, formatDate, formatQuoteAmount } from '@/lib/utils';
 import { zipDistanceMiles } from '@/lib/zip';
 
 import { AtAGlance } from './at-a-glance';
 import { ConnectVerificationCard } from './connect-verification-card';
+import { darkCard, darkHeading, darkMuted } from './dark-theme';
 import { EditProfileToggle } from './edit-profile-toggle';
 import { LeadCard } from './lead-card';
 import { PaymentStatusBanner } from './payment-status-banner';
@@ -44,13 +45,13 @@ export default async function ProDashboardPage() {
   if (!proProfile) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12">
-        <h1 className="mb-2 text-2xl font-bold text-gray-900">Set up your pro profile</h1>
-        <p className="mb-6 text-gray-600">
+        <h1 className={cn('mb-2 text-2xl font-bold', darkHeading)}>Set up your pro profile</h1>
+        <p className={cn('mb-6', darkMuted)}>
           Complete your profile so customers can find and request quotes from you.
         </p>
-        <Card>
+        <Card className={darkCard}>
           <CardContent>
-            <ProProfileForm categories={categories} />
+            <ProProfileForm categories={categories} dark />
           </CardContent>
         </Card>
       </div>
@@ -81,16 +82,16 @@ export default async function ProDashboardPage() {
         <WaitlistOfferCard offers={offeredEntries} />
         <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{proProfile.businessName}</h1>
+            <h1 className={cn('text-2xl font-bold', darkHeading)}>{proProfile.businessName}</h1>
           </div>
-          <Link href={`/pros/${proProfile.id}`} className="text-sm font-medium text-brand-600 hover:underline">
+          <Link href={`/pros/${proProfile.id}`} className="text-sm font-medium text-brand-400 hover:underline">
             View public profile
           </Link>
         </div>
-        <Card>
+        <Card className={darkCard}>
           <CardContent>
-            <h2 className="mb-2 text-lg font-bold text-gray-900">Your profile is awaiting verification</h2>
-            <p className="text-gray-600">
+            <h2 className={cn('mb-2 text-lg font-bold', darkHeading)}>Your profile is awaiting verification</h2>
+            <p className={darkMuted}>
               Thanks for signing up. Our team reviews every new pro profile before it goes live — once you're
               verified, you'll get an email and can subscribe to start seeing job leads in your area. This usually
               takes a day or two.
@@ -211,13 +212,13 @@ export default async function ProDashboardPage() {
               className="h-14 w-14 flex-shrink-0 rounded-full object-cover"
             />
           ) : (
-            <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-gray-950 text-lg font-bold text-brand-400">
+            <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full border border-gray-700 bg-gray-800 text-lg font-bold text-brand-400">
               {proProfile.businessName.charAt(0).toUpperCase()}
             </span>
           )}
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{proProfile.businessName}</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className={cn('text-2xl font-bold', darkHeading)}>{proProfile.businessName}</h1>
+            <p className={cn('text-sm', darkMuted)}>
               {proProfile.reviewCount > 0
                 ? `${proProfile.avgRating.toFixed(1)} ★ (${proProfile.reviewCount} reviews)`
                 : '(0 reviews)'}
@@ -226,21 +227,21 @@ export default async function ProDashboardPage() {
           </div>
         </div>
         <div className="flex flex-shrink-0 items-center gap-4">
-          <Link href="/notifications" className="text-sm font-medium text-brand-600 hover:underline">
+          <Link href="/notifications" className="text-sm font-medium text-brand-400 hover:underline">
             Notifications
             {unreadNotifications > 0 && (
-              <span className="ml-1.5 rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold text-gray-950">
+              <span className="ml-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                 {unreadNotifications > 9 ? '9+' : unreadNotifications}
               </span>
             )}
           </Link>
-          <Link href="/dashboard/pro/history" className="text-sm font-medium text-brand-600 hover:underline">
+          <Link href="/dashboard/pro/history" className="text-sm font-medium text-brand-400 hover:underline">
             Job history
           </Link>
-          <Link href="/dashboard/pro/receipts" className="text-sm font-medium text-brand-600 hover:underline">
+          <Link href="/dashboard/pro/receipts" className="text-sm font-medium text-brand-400 hover:underline">
             Receipts
           </Link>
-          <Link href={`/pros/${proProfile.id}`} className="text-sm font-medium text-brand-600 hover:underline">
+          <Link href={`/pros/${proProfile.id}`} className="text-sm font-medium text-brand-400 hover:underline">
             View public profile
           </Link>
         </div>
@@ -350,23 +351,23 @@ export default async function ProDashboardPage() {
 
       {myOpenQuotes.length > 0 && (
         <>
-          <h2 id="open-bids" className="mb-4 scroll-mt-20 text-lg font-bold text-gray-900">
+          <h2 id="open-bids" className={cn('mb-4 scroll-mt-20 text-lg font-bold', darkHeading)}>
             Your open bids
           </h2>
           <div className="mb-8 flex flex-col gap-2">
             {myOpenQuotes.map((q) => (
-              <Card key={q.id}>
+              <Card key={q.id} className={darkCard}>
                 <CardContent className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                   <Link href={`/requests/${q.requestId}`} className="min-w-0 flex-1 hover:underline">
-                    <p className="font-semibold text-gray-900">{q.request.title}</p>
-                    <p className="text-sm text-gray-500">
+                    <p className="font-semibold text-white">{q.request.title}</p>
+                    <p className={cn('text-sm', darkMuted)}>
                       Submitted {formatDate(q.createdAt)} · Awaiting the customer&apos;s decision
                     </p>
                   </Link>
-                  <span className="text-sm font-medium text-gray-700">
+                  <span className="text-sm font-medium text-gray-300">
                     {q.isEstimate ? 'Est. ' : ''}
                     {formatQuoteAmount(q.priceCents, q.priceMaxCents)}
-                    {q.requiresMoreInfo && <span className="ml-1 text-xs font-normal text-amber-700">(more info needed)</span>}
+                    {q.requiresMoreInfo && <span className="ml-1 text-xs font-normal text-amber-300">(more info needed)</span>}
                   </span>
                 </CardContent>
               </Card>
@@ -375,11 +376,11 @@ export default async function ProDashboardPage() {
         </>
       )}
 
-      <h2 id="job-leads" className="mb-4 scroll-mt-20 text-lg font-bold text-gray-900">
+      <h2 id="job-leads" className={cn('mb-4 scroll-mt-20 text-lg font-bold', darkHeading)}>
         Job leads within {proProfile.serviceRadiusMiles} miles of {proProfile.serviceZip}
       </h2>
       {leadGroups.length === 0 ? (
-        <p className="mb-8 text-gray-500">
+        <p className={cn('mb-8', darkMuted)}>
           You're all set — we'll email you the moment a job matching your categories and area comes in. No need to
           keep checking back.
         </p>
@@ -388,10 +389,10 @@ export default async function ProDashboardPage() {
           {leadGroups.map((group) => (
             <div key={group.propertyId}>
               <div className="mb-2 flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between">
-                <h3 className="font-semibold text-gray-900">
+                <h3 className="font-semibold text-white">
                   {group.property.addressLine1}, {group.property.city}, {group.property.state} {group.property.zip}
                 </h3>
-                <span className="text-sm text-gray-500">
+                <span className={cn('text-sm', darkMuted)}>
                   {group.items.length} item{group.items.length === 1 ? '' : 's'}
                   {group.distance !== null && ` · ${group.distance.toFixed(1)} mi away`}
                 </span>

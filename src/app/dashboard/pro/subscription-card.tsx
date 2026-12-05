@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
+import { darkCard, darkHeading, darkMuted, darkOutlineButton } from './dark-theme';
+
 interface Props {
   billingMode: 'PAY_PER_QUOTE' | 'SUBSCRIPTION';
   status: 'NONE' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED';
@@ -76,11 +78,11 @@ export function SubscriptionCard({
 
   if (billingMode === 'PAY_PER_QUOTE') {
     return (
-      <Card className="mb-8">
+      <Card className={cn('mb-8', darkCard)}>
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-bold text-gray-900">Pay per quote</h2>
-            <p className="text-sm text-gray-600">
+            <h2 className={cn('font-bold', darkHeading)}>Pay per quote</h2>
+            <p className={cn('text-sm', darkMuted)}>
               All leads in your area are free to view —{' '}
               {firstQuoteFreeAvailable ? (
                 <>
@@ -92,9 +94,9 @@ export function SubscriptionCard({
               Prefer unlimited quoting? Our ${subscriptionPriceDollars}/mo subscription is an early-bird introductory
               rate — it won't stay this low forever, so most pros do fine sticking with pay-per-quote.
             </p>
-            {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+            {error && <p className="mt-1 text-sm text-red-400">{error}</p>}
           </div>
-          <Button onClick={startCheckout} disabled={loading} variant="outline" className="flex-shrink-0">
+          <Button onClick={startCheckout} disabled={loading} variant="outline" className={cn('flex-shrink-0', darkOutlineButton)}>
             {loading ? 'Redirecting…' : `Switch to subscription — $${subscriptionPriceDollars}/mo`}
           </Button>
         </CardContent>
@@ -103,27 +105,27 @@ export function SubscriptionCard({
   }
 
   return (
-    <Card className={cn('mb-8', needsAttention && 'border-brand-200 bg-brand-50')}>
+    <Card className={cn('mb-8', darkCard, needsAttention && 'border-amber-400/30 bg-amber-400/5')}>
       <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-bold text-gray-900">{isActive ? 'Subscription active' : 'Subscription required'}</h2>
-          <p className="text-sm text-gray-600">
+          <h2 className={cn('font-bold', darkHeading)}>{isActive ? 'Subscription active' : 'Subscription required'}</h2>
+          <p className={cn('text-sm', darkMuted)}>
             {isActive
               ? `You can quote every job lead with no per-quote fee${currentPeriodEnd ? ` · renews ${currentPeriodEnd}` : ''}.`
               : status === 'PAST_DUE'
                 ? 'Your subscription payment failed — update billing to keep quoting for free.'
                 : `Subscribe for $${subscriptionPriceDollars}/month (early-bird intro rate) for unlimited quotes, or pay $${quotePriceDollars} per quote instead — most pros just pay per quote.`}
           </p>
-          {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+          {error && <p className="mt-1 text-sm text-red-400">{error}</p>}
           {isActive && (
-            <p className="mt-1 text-xs text-gray-500">
+            <p className={cn('mt-1 text-xs', darkMuted)}>
               Prefer to pay per quote instead? Cancel your subscription from billing first.
             </p>
           )}
         </div>
         <div className="flex flex-shrink-0 flex-col items-start gap-2 sm:items-end">
           {isActive || status === 'PAST_DUE' ? (
-            <Button variant="outline" onClick={openPortal} disabled={loading}>
+            <Button variant="outline" className={darkOutlineButton} onClick={openPortal} disabled={loading}>
               {loading ? 'Loading…' : 'Manage billing'}
             </Button>
           ) : (
@@ -135,7 +137,7 @@ export function SubscriptionCard({
                 type="button"
                 onClick={switchToPayPerQuote}
                 disabled={loading}
-                className="text-xs text-gray-500 hover:text-gray-600 hover:underline"
+                className="text-xs text-gray-400 hover:text-gray-300 hover:underline"
               >
                 Or switch to pay-per-quote
               </button>
