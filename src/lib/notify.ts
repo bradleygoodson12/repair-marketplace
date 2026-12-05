@@ -32,7 +32,8 @@ type NotificationType =
   | 'REQUEST_EXPIRED'
   | 'ACCOUNT_TYPE_CHANGED'
   | 'REVIEW_REQUESTED'
-  | 'REFERRAL_REWARD_GRANTED';
+  | 'REFERRAL_REWARD_GRANTED'
+  | 'NEW_PRO_AUTO_APPROVED';
 
 // In-app notifications are best-effort, same spirit as the email sends they
 // usually run alongside — a failure here should never break the request

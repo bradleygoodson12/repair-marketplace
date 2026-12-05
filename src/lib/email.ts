@@ -660,8 +660,15 @@ export async function sendProWelcomeEmail(params: {
   businessName: string;
   quotePriceDollars: number;
   subscriptionPriceDollars: number;
+  // True when every category this pro picked is auto-approvable — they're
+  // already verified, so the "what happens next" section shouldn't claim
+  // they're waiting on review (see api/pro-profile/route.ts).
+  verifiedImmediately?: boolean;
 }) {
   const url = `${origin()}/dashboard/pro`;
+  const whatsNextHtml = params.verifiedImmediately
+    ? `<p style="margin:0 0 14px;">Your profile is already live — every category you picked gets approved instantly, so you can see matching leads in your area right now.</p>`
+    : `<p style="margin:0 0 14px;">Our team reviews every new pro profile before it goes live — this usually takes a day or two. You'll get a separate email the moment you're verified.</p>`;
   await sendEmail(
     params.to,
     'Welcome to Repair Bee — here’s how it works',
@@ -670,7 +677,7 @@ export async function sendProWelcomeEmail(params: {
       `<p style="margin:0 0 14px;">Thanks for joining, ${params.businessName}. Here's what to expect.</p>
 
        <p style="margin:0 0 2px; font-weight:600; color:#18181b;">What happens next</p>
-       <p style="margin:0 0 14px;">Our team reviews every new pro profile before it goes live — this usually takes a day or two. You'll get a separate email the moment you're verified.</p>
+       ${whatsNextHtml}
 
        <p style="margin:0 0 2px; font-weight:600; color:#18181b;">How leads work</p>
        <p style="margin:0 0 14px;">Once verified, you'll see every job that matches your service categories and area — free to view, no obligation. Leads aren't assigned to one pro; everyone who matches gets to look and decide whether to send a quote.</p>
@@ -870,6 +877,24 @@ export async function sendNewProPendingEmail(params: { to: string; businessName:
       `<p style="margin:0;"><strong>${params.businessName}</strong> just created a pro profile and is waiting on verification before they can subscribe.</p>`,
       url,
       'Review pros',
+    ),
+  );
+}
+
+// Distinct from sendNewProPendingEmail — this one needs no action. Sent
+// instead of it when every category the pro picked is auto-approvable (see
+// api/pro-profile/route.ts), so the subject line and copy don't put it in
+// front of an admin as something waiting on them.
+export async function sendNewProAutoApprovedEmail(params: { to: string; businessName: string; categoryNames: string[] }) {
+  const url = `${origin()}/admin/pros`;
+  await sendEmail(
+    params.to,
+    `${params.businessName} just joined (auto-approved)`,
+    layout(
+      'A new pro auto-approved',
+      `<p style="margin:0;"><strong>${params.businessName}</strong> just created a pro profile in ${params.categoryNames.join(', ')} — every category they picked is auto-approvable, so they're already live. No action needed, but worth a spot-check if you have a moment.</p>`,
+      url,
+      'View pros',
     ),
   );
 }

@@ -352,6 +352,16 @@ model Category {
   slug        String   @unique
   description String
   icon        String
+  // A pro whose every selected category is auto-approvable skips manual
+  // admin review entirely and goes live the moment they submit their
+  // profile (see api/pro-profile/route.ts) — reserved for trades that are
+  // rarely licensed and carry comparatively low safety/liability risk.
+  // Licensed trades and anything with real injury, structural, or
+  // environmental-hazard stakes (electrical, plumbing, roofing, mold, …)
+  // stay false and keep requiring a human look. Edited via
+  // prisma/categories.ts, redeployed through seed-categories.ts — there's
+  // no admin UI toggle for this (yet), matching every other Category field.
+  autoApprovable Boolean @default(false)
 
   proProfiles ProProfileCategory[]
   requests    ServiceRequest[]
