@@ -1,3 +1,5 @@
+import { createHash } from 'crypto';
+
 import { put } from '@vercel/blob';
 import sharp from 'sharp';
 import { extractImages, getDocumentProxy } from 'unpdf';
@@ -56,14 +58,20 @@ function looksLikeRealPhoto(rgba: Uint8Array, width: number, height: number): bo
   return maxStddev >= MIN_COLOR_STDDEV;
 }
 
+/** Content hash of an image's raw pixels, to spot the exact same image recurring elsewhere. */
+function hashImageData(data: Uint8Array): string {
+  return createHash('sha256').update(data).digest('hex');
+}
+
 /**
  * Extracts the real embedded photos (not a screenshot of the whole page) from
  * each of the given 1-indexed page numbers of a PDF, keyed by page number.
  * Pages with no qualifying photo are simply absent from the result -- never
  * an error, since plenty of findings in a real report have no photo at all.
- * Deliberately conservative: an image that's too small, or too flat/uniform
- * to read as an actual photo, is dropped rather than risked -- better no
- * photo on a repair request than the wrong one.
+ * Deliberately conservative: an image that's too small, too flat/uniform to
+ * read as an actual photo, or that recurs elsewhere in the document (see
+ * below), is dropped rather than risked -- better no photo on a repair
+ * request than the wrong one.
  */
 export async function extractPagePhotos(pdfBytes: ArrayBuffer, pageNumbers: number[]): Promise<Map<number, PagePhoto[]>> {
   const result = new Map<number, PagePhoto[]>();
@@ -72,12 +80,38 @@ export async function extractPagePhotos(pdfBytes: ArrayBuffer, pageNumbers: numb
   const proxy = await getDocumentProxy(new Uint8Array(pdfBytes));
   const uniquePages = [...new Set(pageNumbers)];
 
-  for (const pageNumber of uniquePages) {
+  // A report's own template graphics -- a logo, a repeated watermark, or (as
+  // confirmed against a real report) a status badge's icon rendered as a
+  // raster image -- are byte-identical everywhere they appear, unlike an
+  // actual inspection photo, which is never duplicated. Some of these are
+  // large and high-contrast enough to otherwise pass the checks below (a
+  // badge icon easily clears both the size and color-variance thresholds),
+  // so size and variance alone aren't enough to screen them out. Scanning
+  // every page up front -- not just the ones with a finding on them -- and
+  // dropping anything that recurs catches these without needing to know
+  // what they are. The one real tradeoff: a report that intentionally reuses
+  // one genuine photo across two different findings loses it from both,
+  // rather than guessing which finding it belongs to -- the same
+  // conservative bias as the rest of this function.
+  const hashCounts = new Map<string, number>();
+  const imagesByPage = new Map<number, Awaited<ReturnType<typeof extractImages>>>();
+  for (let pageNumber = 1; pageNumber <= proxy.numPages; pageNumber++) {
     const images = await extractImages(proxy, pageNumber, { format: 'rgba' });
+    imagesByPage.set(pageNumber, images);
+    for (const img of images) {
+      if (img.width < MIN_PHOTO_DIMENSION_PX || img.height < MIN_PHOTO_DIMENSION_PX) continue;
+      const hash = hashImageData(img.data);
+      hashCounts.set(hash, (hashCounts.get(hash) ?? 0) + 1);
+    }
+  }
+
+  for (const pageNumber of uniquePages) {
+    const images = imagesByPage.get(pageNumber) ?? (await extractImages(proxy, pageNumber, { format: 'rgba' }));
     const bigEnough = images.filter((img) => img.width >= MIN_PHOTO_DIMENSION_PX && img.height >= MIN_PHOTO_DIMENSION_PX);
 
     const qualifying = [];
     for (const img of bigEnough) {
+      if ((hashCounts.get(hashImageData(img.data)) ?? 0) > 1) continue;
       if (!looksLikeRealPhoto(img.data, img.width, img.height)) continue;
       const png = await sharp(img.data, { raw: { width: img.width, height: img.height, channels: 4 } })
         .png()
