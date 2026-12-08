@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 import QRCode from 'qrcode';
 
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { PreferredContractorsCard } from '@/components/preferred-contractors-card';
 import { authOptions } from '@/lib/auth';
@@ -106,6 +107,21 @@ export default async function InspectorDashboardPage() {
               {referred} referred · {converted} booked
             </p>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mb-6">
+        <CardContent className="flex items-center justify-between gap-4">
+          <div>
+            <p className="mb-1 font-semibold text-gray-900">Upload an inspection report yourself</p>
+            <p className="text-sm text-gray-600">
+              Prefer to send it along right away? Upload the report, list who should receive the quotes — the
+              agent, the buyer, or both — and we&apos;ll handle the rest. Quotes go straight to them, not to you.
+            </p>
+          </div>
+          <Link href="/dashboard/inspector/upload" className="flex-shrink-0">
+            <Button>Upload report</Button>
+          </Link>
         </CardContent>
       </Card>
 

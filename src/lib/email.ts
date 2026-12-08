@@ -194,6 +194,39 @@ export async function sendRequestsBatchSubmittedEmail(params: {
   );
 }
 
+// Sent once, right when an inspector submits a batch of repair requests on
+// behalf of someone who didn't have a Repair Bee account yet (see
+// api/inspector/repair-documents/[id]/submit) — combines "here's what was
+// submitted" with "here's how to log in and see it," since there's nothing
+// to look at yet without an account. Reuses the existing password-reset
+// flow for the claim link rather than inventing new auth plumbing — setting
+// a password there also verifies the email, exactly like a normal reset.
+export async function sendInspectorReferralClaimEmail(params: {
+  to: string;
+  name: string;
+  inspectorCompanyName: string;
+  items: { title: string }[];
+  propertyAddress: string;
+  token: string;
+  expiresInDays: number;
+}) {
+  const url = `${origin()}/reset-password?token=${params.token}`;
+  const itemsHtml = params.items.map((item) => `<li style="margin:0 0 4px;">${item.title}</li>`).join('');
+  const count = params.items.length;
+  await sendEmail(
+    params.to,
+    `${params.inspectorCompanyName} submitted ${count} repair quote request${count === 1 ? '' : 's'} for you`,
+    layout(
+      'Repair quotes are on the way',
+      `<p style="margin:0 0 8px;">Hi ${params.name}, ${params.inspectorCompanyName} used Repair Bee to request quotes for the following at <strong>${params.propertyAddress}</strong>:</p>
+       <ul style="margin:0 0 14px; padding-left:20px;">${itemsHtml}</ul>
+       <p style="margin:0 0 8px;">Set a password below to create your account and see quotes as pros send them — this link works for ${params.expiresInDays} days.</p>`,
+      url,
+      'Set up my account',
+    ),
+  );
+}
+
 export async function sendNewMessageEmail(params: {
   to: string;
   requestTitle: string;
