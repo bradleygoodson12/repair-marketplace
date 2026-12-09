@@ -8,6 +8,7 @@ import { ConnectingProsOverlay } from '@/components/connecting-pros-overlay';
 import { Button } from '@/components/ui/button';
 import { Input, Select, Textarea } from '@/components/ui/input';
 import { PhotoUploader } from '@/components/photo-uploader';
+import { TermsAcknowledgmentCheckbox } from '@/components/terms-acknowledgment-checkbox';
 
 const MIN_CONNECTING_MS = 1400;
 
@@ -51,6 +52,7 @@ export function RequestForm({
   const [phone, setPhone] = useState(initialPhone ?? '');
   const [ccEmails, setCcEmails] = useState<string[]>(['']);
   const [payAtCloseRequested, setPayAtCloseRequested] = useState(false);
+  const [termsAcknowledged, setTermsAcknowledged] = useState(false);
   const [postedAsAgent, setPostedAsAgent] = useState(false);
   const [clientName, setClientName] = useState('');
   const [clientEmail, setClientEmail] = useState('');
@@ -111,6 +113,7 @@ export function RequestForm({
         phone,
         ccEmails: ccEmails.map((e) => e.trim()).filter(Boolean),
         payAtCloseRequested,
+        termsAcknowledged,
         postedAsAgent,
         clientName,
         clientEmail,
@@ -379,8 +382,10 @@ export function RequestForm({
         </p>
       </div>
 
+      <TermsAcknowledgmentCheckbox checked={termsAcknowledged} onChange={setTermsAcknowledged} />
+
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <Button type="submit" size="lg" disabled={loading}>
+      <Button type="submit" size="lg" disabled={loading || !termsAcknowledged}>
         {loading ? 'Submitting…' : 'Submit request'}
       </Button>
     </form>

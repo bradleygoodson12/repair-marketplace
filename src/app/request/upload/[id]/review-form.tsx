@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input, Select, Textarea } from '@/components/ui/input';
 import { MultiFileUploader } from '@/components/multi-file-uploader';
+import { TermsAcknowledgmentCheckbox } from '@/components/terms-acknowledgment-checkbox';
 
 const MIN_CONNECTING_MS = 1400;
 
@@ -68,6 +69,7 @@ export function ReviewForm({
   const [phone, setPhone] = useState(initialPhone ?? '');
   const [ccEmails, setCcEmails] = useState<string[]>(['']);
   const [payAtCloseRequested, setPayAtCloseRequested] = useState(false);
+  const [termsAcknowledged, setTermsAcknowledged] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ id: string; title: string }[] | null>(null);
@@ -116,6 +118,10 @@ export function ReviewForm({
       setError('Enter a phone number before sending.');
       return;
     }
+    if (!termsAcknowledged) {
+      setError('You must agree to the Terms of Service before sending.');
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -138,6 +144,7 @@ export function ReviewForm({
         phone,
         ccEmails: ccEmails.map((e) => e.trim()).filter(Boolean),
         payAtCloseRequested,
+        termsAcknowledged,
       }),
     });
     const data = res.ok ? await res.json() : await res.json().catch(() => ({}));
@@ -393,8 +400,10 @@ export function ReviewForm({
         </CardContent>
       </Card>
 
+      <TermsAcknowledgmentCheckbox checked={termsAcknowledged} onChange={setTermsAcknowledged} />
+
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <Button size="lg" disabled={loading} onClick={handleSubmit} className="w-fit">
+      <Button size="lg" disabled={loading || !termsAcknowledged} onClick={handleSubmit} className="w-fit">
         {loading ? 'Sending…' : `Send ${items.filter((i) => i.selected).length} request(s) to professionals`}
       </Button>
     </div>

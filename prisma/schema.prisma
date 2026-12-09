@@ -459,6 +459,12 @@ model ServiceRequest {
   // from, if any, so referral performance can be queried per request/status
   // without walking back through the document each time.
   referredByInspectorId String?
+  // Timestamp of the submitter checking the required Terms of Service /
+  // "verify license, insurance, and bond yourself" box at submission. Set
+  // once at creation, never cleared — a per-request legal record that this
+  // specific submission was acknowledged, not just a one-time account-level
+  // flag.
+  termsAcknowledgedAt DateTime?
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 

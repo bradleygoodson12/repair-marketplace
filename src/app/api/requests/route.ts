@@ -22,6 +22,7 @@ const schema = z.object({
   // quote notification for this request.
   ccEmails: z.array(z.string().trim().email()).max(5).optional().default([]),
   payAtCloseRequested: z.boolean().optional(),
+  termsAcknowledged: z.boolean().refine((v) => v === true, 'You must agree to the Terms of Service to submit a request.'),
   postedAsAgent: z.boolean().optional(),
   clientName: z.string().max(200).optional(),
   clientEmail: z.string().email().max(200).optional().or(z.literal('')),
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
     phone,
     ccEmails,
     payAtCloseRequested,
+    termsAcknowledged,
     postedAsAgent,
     clientName,
     clientEmail,
@@ -100,6 +102,7 @@ export async function POST(req: Request) {
         photoUrls: photoUrls ?? [],
         ccEmails,
         payAtCloseRequested: payAtCloseRequested ?? false,
+        termsAcknowledgedAt: termsAcknowledged ? new Date() : null,
         postedAsAgent: postedAsAgent ?? false,
         clientName: postedAsAgent ? clientName?.trim() || null : null,
         clientEmail: postedAsAgent ? clientEmail?.trim() || null : null,
