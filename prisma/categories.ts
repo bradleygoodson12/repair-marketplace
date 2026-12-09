@@ -27,7 +27,6 @@ export const CATEGORIES = [
   { name: 'Siding Repair', slug: 'siding-repair', icon: '🏚️', description: 'Patch, replace & reseal exterior siding', autoApprovable: true },
   { name: 'Tile & Grout', slug: 'tile-grout', icon: '🔲', description: 'Regrouting, recaulking & tile replacement', autoApprovable: true },
   { name: 'Cabinet Repair & Refacing', slug: 'cabinet-repair', icon: '🗄️', description: 'Hinges, drawers, refacing & resurfacing', autoApprovable: true },
-  { name: 'Water Heater Repair', slug: 'water-heater-repair', icon: '🔥', description: 'Repair, flush & replace tank & tankless units', autoApprovable: false },
   { name: 'Septic & Sewer', slug: 'septic-sewer', icon: '🚽', description: 'Line clearing, inspections & septic service', autoApprovable: false },
   { name: 'Pool & Spa Repair', slug: 'pool-spa-repair', icon: '🏊', description: 'Pumps, filters, leaks & equipment repair', autoApprovable: false },
   { name: 'Foundation Repair', slug: 'foundation-repair', icon: '🏗️', description: 'Cracks, settling, waterproofing & leveling', autoApprovable: false },
