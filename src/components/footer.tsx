@@ -23,6 +23,7 @@ const columns = [
     links: [
       { href: '/login', label: 'Log in' },
       { href: '/signup', label: 'Sign up' },
+      { href: '/invite', label: 'Invite a pro or realtor' },
       { href: '/contact', label: 'Contact support' },
       { href: '/terms', label: 'Terms of Service' },
       { href: '/privacy', label: 'Privacy Policy' },
