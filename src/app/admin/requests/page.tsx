@@ -8,12 +8,25 @@ import { prisma } from '@/lib/prisma';
 import { CancelButton } from './cancel-button';
 import { InviteProForm } from './invite-pro-form';
 
-export default async function AdminRequestsPage() {
-  const requests = await prisma.serviceRequest.findMany({
-    include: { category: true, customer: true, quotes: { select: { proProfileId: true } } },
-    orderBy: { createdAt: 'desc' },
-    take: 100,
-  });
+const INACTIVE_STATUSES = ['CANCELLED', 'EXPIRED'] as const;
+
+export default async function AdminRequestsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ showAll?: string }>;
+}) {
+  const { showAll } = await searchParams;
+  const showInactive = showAll === '1';
+
+  const [requests, inactiveCount] = await Promise.all([
+    prisma.serviceRequest.findMany({
+      where: showInactive ? undefined : { status: { notIn: [...INACTIVE_STATUSES] } },
+      include: { category: true, customer: true, quotes: { select: { proProfileId: true } } },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    }),
+    prisma.serviceRequest.count({ where: { status: { in: [...INACTIVE_STATUSES] } } }),
+  ]);
 
   // Fetched once for every category present on this page, rather than once
   // per request row, to avoid N+1 queries on a 100-row listing.
@@ -33,8 +46,25 @@ export default async function AdminRequestsPage() {
 
   return (
     <div>
-      <h2 className="mb-4 text-lg font-bold text-gray-900">Listings ({requests.length})</h2>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-bold text-gray-900">
+          {showInactive ? `All listings (${requests.length})` : `Active listings (${requests.length})`}
+        </h2>
+        <Link
+          href={showInactive ? '/admin/requests' : '/admin/requests?showAll=1'}
+          className="text-xs font-medium text-brand-600 hover:underline"
+        >
+          {showInactive
+            ? 'Hide cancelled/expired'
+            : `Show cancelled/expired (${inactiveCount.toLocaleString()})`}
+        </Link>
+      </div>
       <div className="flex flex-col gap-2">
+        {requests.length === 0 && (
+          <p className="text-sm text-gray-500">
+            {showInactive ? 'No listings at all yet.' : 'No active listings right now.'}
+          </p>
+        )}
         {requests.map((r) => (
           <Card key={r.id}>
             <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -59,7 +89,9 @@ export default async function AdminRequestsPage() {
                     )}
                   />
                 )}
-                {r.status !== 'CANCELLED' && <CancelButton requestId={r.id} />}
+                {!INACTIVE_STATUSES.includes(r.status as (typeof INACTIVE_STATUSES)[number]) && (
+                  <CancelButton requestId={r.id} />
+                )}
               </div>
             </CardContent>
           </Card>
