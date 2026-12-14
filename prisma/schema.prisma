@@ -910,3 +910,23 @@ model Notification {
   @@index([userId, read])
   @@index([userId, createdAt])
 }
+
+// Submitted from the "Want Repair Bee in your city?" form shown when a zip
+// search lands outside the launch area (see lib/launch-area.ts) -- no
+// account needed to send one, same as PublicInvite/SupportMessage.
+model MarketRequest {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  zip       String
+  // Free-text city/area they typed, since the zip alone doesn't always say
+  // what they mean (e.g. a zip near a market boundary).
+  cityLabel String?
+  // Set by an admin once this market has launched or been otherwise handled.
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([zip])
+  @@index([createdAt])
+}

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 
 import { CategoryGrid } from '@/components/category-grid';
+import { isInLaunchArea } from '@/lib/launch-area';
 import { prisma } from '@/lib/prisma';
 
 export const metadata: Metadata = {
@@ -14,6 +16,13 @@ export default async function CategoriesPage({
   searchParams: Promise<{ zip?: string }>;
 }) {
   const { zip } = await searchParams;
+  // Caught here (rather than only at request-submission time, where this
+  // same gate already exists) so a zip search from the homepage gets a
+  // friendly, marketable landing page instead of browsing a full category
+  // grid for pros that can't actually serve them.
+  if (zip && !isInLaunchArea(zip)) {
+    redirect(`/not-available?zip=${encodeURIComponent(zip)}`);
+  }
   const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } });
 
   return (

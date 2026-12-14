@@ -927,6 +927,27 @@ export async function sendAdminErrorAlertEmail(params: { to: string; source: str
   );
 }
 
+export async function sendMarketRequestEmail(params: {
+  to: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  zip: string;
+  cityLabel: string | null;
+}) {
+  await sendEmail(
+    params.to,
+    `New market request: ${params.cityLabel ?? params.zip}`,
+    layout(
+      'Someone wants Repair Bee in their city',
+      `<p style="margin:0 0 8px;"><strong>${params.name}</strong> (${params.email}${params.phone ? `, ${params.phone}` : ''})</p>
+       <p style="margin:0;">Zip: ${params.zip}${params.cityLabel ? ` &middot; Area: ${params.cityLabel}` : ''}</p>`,
+      `${origin()}/admin`,
+      'Open admin',
+    ),
+  );
+}
+
 export async function sendNewProPendingEmail(params: { to: string; businessName: string }) {
   const url = `${origin()}/admin/pros`;
   await sendEmail(
