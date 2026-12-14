@@ -16,6 +16,7 @@ const links = [
   { href: '/admin/inspectors', label: 'Inspectors' },
   { href: '/admin/preferred-contractors', label: 'Contractors' },
   { href: '/admin/invites', label: 'Invites' },
+  { href: '/admin/market-requests', label: 'Market requests' },
   { href: '/admin/errors', label: 'Errors' },
 ];
 
