@@ -118,9 +118,6 @@ function LoginForm() {
               Sign up
             </Link>
           </p>
-          <p className="mt-2 text-xs text-gray-500">
-            Seeded demo logins: customer@example.com / jamie.pro@example.com — password123
-          </p>
         </CardContent>
       </Card>
     </AuthShell>
