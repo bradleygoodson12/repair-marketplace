@@ -195,6 +195,17 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+
+        <div className="relative mx-auto max-w-2xl px-4 pb-20 lg:pb-28">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            className="w-full rounded-xl border border-gray-800"
+          >
+            <source src="/customer-explainer.mp4" type="video/mp4" />
+          </video>
+        </div>
       </section>
 
       <section className="py-16">
