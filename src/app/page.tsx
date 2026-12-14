@@ -10,6 +10,20 @@ import { prisma } from '@/lib/prisma';
 
 const trustPoints = ['Verified pro profiles', 'Free, no-obligation quotes', 'Message pros directly'];
 
+// The homepage shows only these, in this order, with a link to the full
+// list at /categories -- the full category grid there is ~40 cards, too
+// long to put in front of every homepage visitor.
+const POPULAR_CATEGORY_SLUGS = [
+  'handyman',
+  'plumbing',
+  'electrical',
+  'hvac',
+  'roofing',
+  'painting',
+  'house-cleaning',
+  'appliance-repair',
+];
+
 const steps = [
   {
     title: 'Submit your repair list',
@@ -55,6 +69,10 @@ export default async function HomePage() {
   if (session?.user?.role === 'INSPECTOR') redirect('/dashboard/inspector');
 
   const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } });
+  const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));
+  const popularCategories = POPULAR_CATEGORY_SLUGS.map((slug) => categoryBySlug.get(slug)).filter(
+    (c): c is NonNullable<typeof c> => c != null,
+  );
 
   return (
     <div>
@@ -203,8 +221,13 @@ export default async function HomePage() {
 
       <section className="border-t border-gray-200 bg-gray-50 px-4 py-16">
         <div className="mx-auto max-w-6xl">
-          <h2 className="mb-6 font-display text-3xl font-bold text-gray-900">Browse by service</h2>
-          <CategoryGrid categories={categories} />
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <h2 className="font-display text-3xl font-bold text-gray-900">Browse by service</h2>
+            <Link href="/categories" className="whitespace-nowrap font-medium text-brand-600 hover:underline">
+              View all services →
+            </Link>
+          </div>
+          <CategoryGrid categories={popularCategories} />
         </div>
       </section>
 
