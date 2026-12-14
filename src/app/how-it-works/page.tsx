@@ -63,7 +63,7 @@ export default function HowItWorksPage() {
             preload="metadata"
             className="mx-auto mt-10 w-full max-w-2xl rounded-xl border border-gray-800"
           >
-            <source src="/pro-explainer.mp4" type="video/mp4" />
+            <source src="/customer-explainer.mp4" type="video/mp4" />
           </video>
         </div>
       </section>
