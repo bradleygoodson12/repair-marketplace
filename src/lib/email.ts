@@ -34,6 +34,23 @@ function layout(heading: string, bodyHtml: string, ctaUrl: string, ctaLabel: str
 </div>`;
 }
 
+// A clickable, static thumbnail (captured from public/pro-explainer.mp4,
+// with a play button composited on top) that links out to the real video on
+// /how-it-works -- actual <video> playback isn't reliably supported across
+// email clients (Outlook strips it; most webmail does too), so a thumbnail
+// that opens the real player in a browser is the standard, broadly-working
+// substitute for "embedding video" in an email.
+function videoThumbnail() {
+  return `<a href="${origin()}/how-it-works" style="display:block; margin-top:16px;">
+    <img
+      src="${origin()}/email-video-thumbnail.jpg"
+      width="420"
+      alt="Watch: how Repair Bee works"
+      style="display:block; width:100%; max-width:420px; border-radius:8px; border:1px solid #27272a;"
+    />
+  </a>`;
+}
+
 async function sendEmail(
   to: string,
   subject: string,
@@ -1010,7 +1027,8 @@ export async function sendPublicInviteEmail(params: {
       "You've been invited to Repair Bee",
       `<p style="margin:0 0 8px;">Hi ${params.inviteeName},</p>
        <p style="margin:0 0 8px;">${intro} to join Repair Bee, a marketplace that connects homeowners, real estate professionals, home inspectors, and repair contractors.</p>
-       <p style="margin:0;">As a ${roleConfig.roleLabel}, you'll be able to ${roleConfig.blurb}.</p>${launchNotice}`,
+       <p style="margin:0;">As a ${roleConfig.roleLabel}, you'll be able to ${roleConfig.blurb}.</p>${launchNotice}
+       ${videoThumbnail()}`,
       roleConfig.url,
       roleConfig.label,
     ),
