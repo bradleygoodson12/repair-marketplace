@@ -957,6 +957,11 @@ export async function sendRoleChangedEmail(params: {
   );
 }
 
+// Pre-launch messaging for the public invite email -- remove this (and its
+// one call site below) once we're past launch; it's written to go stale
+// safely either way, since it stops appearing on its own after the cutoff.
+const LAUNCH_ANNOUNCEMENT_CUTOFF = new Date('2027-01-01T00:00:00Z');
+
 export async function sendPublicInviteEmail(params: {
   to: string;
   inviteeName: string;
@@ -989,6 +994,15 @@ export async function sendPublicInviteEmail(params: {
     ? `<strong>${params.inviterName}</strong> invited you`
     : "You've been invited";
 
+  // Called out for CUSTOMER/PRO specifically -- the two sides of the actual
+  // marketplace transaction, where knowing the launch date changes the
+  // reader's urgency to sign up now vs. later. Skipped for INSPECTOR, whose
+  // invite is about a referral link, not being ready for day-one demand.
+  const launchNotice =
+    params.role !== 'INSPECTOR' && new Date() < LAUNCH_ANNOUNCEMENT_CUTOFF
+      ? `<p style="margin:8px 0 0;">We're officially launching January 1, 2027 — sign up now so you're all set when we open.</p>`
+      : '';
+
   await sendEmail(
     params.to,
     params.inviterName ? `${params.inviterName} invited you to join Repair Bee` : "You've been invited to join Repair Bee",
@@ -996,7 +1010,7 @@ export async function sendPublicInviteEmail(params: {
       "You've been invited to Repair Bee",
       `<p style="margin:0 0 8px;">Hi ${params.inviteeName},</p>
        <p style="margin:0 0 8px;">${intro} to join Repair Bee, a marketplace that connects homeowners, real estate professionals, home inspectors, and repair contractors.</p>
-       <p style="margin:0;">As a ${roleConfig.roleLabel}, you'll be able to ${roleConfig.blurb}.</p>`,
+       <p style="margin:0;">As a ${roleConfig.roleLabel}, you'll be able to ${roleConfig.blurb}.</p>${launchNotice}`,
       roleConfig.url,
       roleConfig.label,
     ),
