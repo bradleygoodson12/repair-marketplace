@@ -17,6 +17,19 @@ const MIN_PHOTO_DIMENSION_PX = 150;
 // repair at all.
 const MIN_COLOR_STDDEV = 10;
 
+// Above this, one single (quantized) color covers too much of the image for
+// it to be a real photo. Confirmed against two real reports (64 pages, every
+// embedded image checked): a flat-background diagram or icon has one
+// dominant fill color covering 70-90%+ of the frame; the single highest
+// value found on any genuine inspection photo across both reports was ~21%.
+// 0.40 sits with roughly 2x margin on both sides of that gap. A "busy"
+// diagram with little blank background (no single dominant color) can still
+// slip through -- a real but rarer case accepted deliberately, since pushing
+// the threshold down to also catch it would erode the safety margin against
+// real photos, and losing a genuine defect photo is a worse failure than
+// occasionally keeping one harmless diagram alongside it.
+const MAX_COLOR_DOMINANCE = 0.4;
+
 export interface PagePhoto {
   /** PNG bytes, ready to upload as-is. */
   data: Uint8Array;
@@ -24,7 +37,11 @@ export interface PagePhoto {
   indexOnPage: number;
 }
 
-/** True if sampled pixels vary enough to look like a real photo rather than a flat fill. */
+/**
+ * True if sampled pixels vary enough, with no single color dominating the
+ * frame, to look like a real photo rather than a flat fill or a flat-filled
+ * icon/diagram.
+ */
 function looksLikeRealPhoto(rgba: Uint8Array, width: number, height: number): boolean {
   const totalPixels = width * height;
   const sampleCount = Math.min(2000, totalPixels);
@@ -37,6 +54,7 @@ function looksLikeRealPhoto(rgba: Uint8Array, width: number, height: number): bo
   let sumSqG = 0;
   let sumSqB = 0;
   let n = 0;
+  const colorCounts = new Map<number, number>();
 
   for (let pixelIndex = 0; pixelIndex < totalPixels; pixelIndex += stride) {
     const offset = pixelIndex * 4;
@@ -50,12 +68,22 @@ function looksLikeRealPhoto(rgba: Uint8Array, width: number, height: number): bo
     sumSqG += g * g;
     sumSqB += b * b;
     n++;
+    // Quantized to 32 levels/channel -- coarse enough that a diagram's flat
+    // fill (and its anti-aliased edge pixels) collapse into the same bucket,
+    // without being so coarse that a real photo's natural tones do too.
+    const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    colorCounts.set(key, (colorCounts.get(key) ?? 0) + 1);
   }
   if (n === 0) return false;
 
   const stddev = (sum: number, sumSq: number) => Math.sqrt(Math.max(0, sumSq / n - (sum / n) ** 2));
   const maxStddev = Math.max(stddev(sumR, sumSqR), stddev(sumG, sumSqG), stddev(sumB, sumSqB));
-  return maxStddev >= MIN_COLOR_STDDEV;
+
+  let maxColorCount = 0;
+  for (const count of colorCounts.values()) maxColorCount = Math.max(maxColorCount, count);
+  const dominance = maxColorCount / n;
+
+  return maxStddev >= MIN_COLOR_STDDEV && dominance <= MAX_COLOR_DOMINANCE;
 }
 
 /** Content hash of an image's raw pixels, to spot the exact same image recurring elsewhere. */
