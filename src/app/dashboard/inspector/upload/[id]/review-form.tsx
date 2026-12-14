@@ -44,6 +44,9 @@ export function ReviewForm({ document, categories }: { document: DocumentProp; c
   const [city, setCity] = useState(document.extractedCity ?? '');
   const [state, setState] = useState(document.extractedState ?? '');
   const [zip, setZip] = useState(document.extractedZip ?? '');
+  const [detectedPhotoUrlsByItem] = useState<Map<string, Set<string>>>(
+    () => new Map(document.lineItems.map((item) => [item.id, new Set(item.photoUrls)])),
+  );
   const [items, setItems] = useState<ItemState[]>(
     document.lineItems.map((item) => ({
       id: item.id,
@@ -259,6 +262,11 @@ export function ReviewForm({ document, categories }: { document: DocumentProp; c
                     <span className="mb-1 block text-xs font-medium text-gray-500">
                       Photo of this item (optional)
                     </span>
+                    {item.photoUrls.some((url) => detectedPhotoUrlsByItem.get(item.id)?.has(url)) && (
+                      <p className="mb-1.5 text-xs text-brand-700">
+                        Detected from your report — please confirm it&apos;s the right photo.
+                      </p>
+                    )}
                     <MultiFileUploader
                       value={item.photoUrls}
                       onChange={(urls) => updateItem(item.id, { photoUrls: urls })}
