@@ -31,6 +31,9 @@ interface ProfileValues {
   isInsured: boolean;
   licenseDocumentUrls: string[];
   portfolioPhotos: PortfolioPhoto[];
+  googleReviewUrl: string | null;
+  googleRating: number | null;
+  googleReviewCount: number | null;
 }
 
 export function ProProfileForm({
@@ -67,6 +70,9 @@ export function ProProfileForm({
   const [isInsured, setIsInsured] = useState(initialValues?.isInsured ?? false);
   const [licenseDocumentUrls, setLicenseDocumentUrls] = useState<string[]>(initialValues?.licenseDocumentUrls ?? []);
   const [portfolioPhotos, setPortfolioPhotos] = useState<PortfolioPhoto[]>(initialValues?.portfolioPhotos ?? []);
+  const [googleReviewUrl, setGoogleReviewUrl] = useState(initialValues?.googleReviewUrl ?? '');
+  const [googleRating, setGoogleRating] = useState(initialValues?.googleRating?.toString() ?? '');
+  const [googleReviewCount, setGoogleReviewCount] = useState(initialValues?.googleReviewCount?.toString() ?? '');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -125,6 +131,9 @@ export function ProProfileForm({
         isInsured,
         licenseDocumentUrls,
         portfolioPhotos,
+        googleReviewUrl: googleReviewUrl.trim() || null,
+        googleRating: googleRating ? parseFloat(googleRating) : null,
+        googleReviewCount: googleReviewCount ? parseInt(googleReviewCount, 10) : null,
       }),
     });
 
@@ -353,6 +362,62 @@ export function ProProfileForm({
             : 'Pros who add a few photos of past jobs get noticed and chosen more often — add some now to start strong.'}
         </p>
         <PortfolioPhotoUploader value={portfolioPhotos} onChange={setPortfolioPhotos} max={12} dark={dark} />
+      </div>
+      <div id="google-reviews" className={cn('scroll-mt-20 rounded-lg border p-4', dark ? 'border-gray-800' : 'border-gray-200')}>
+        <span className={labelClass}>Google reviews (optional)</span>
+        <p className={cn('mb-3 text-xs', mutedTextClass)}>
+          Show your Google rating as a badge on your public profile, linking out to your real listing. This is
+          self-reported — look up your current rating and review count on Google and enter them here; Repair Bee
+          doesn&apos;t verify or update it automatically, so keep it current yourself.
+        </p>
+        <div className="flex flex-col gap-3">
+          <div>
+            <label htmlFor="pro-google-url" className={labelClass}>
+              Google Business Profile / Maps link
+            </label>
+            <Input
+              id="pro-google-url"
+              type="url"
+              placeholder="https://g.page/r/..."
+              value={googleReviewUrl}
+              onChange={(e) => setGoogleReviewUrl(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="pro-google-rating" className={labelClass}>
+                Rating (out of 5)
+              </label>
+              <Input
+                id="pro-google-rating"
+                type="number"
+                min="0"
+                max="5"
+                step="0.1"
+                placeholder="4.9"
+                value={googleRating}
+                onChange={(e) => setGoogleRating(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="pro-google-review-count" className={labelClass}>
+                Number of reviews
+              </label>
+              <Input
+                id="pro-google-review-count"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="127"
+                value={googleReviewCount}
+                onChange={(e) => setGoogleReviewCount(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+          </div>
+        </div>
       </div>
       {notice && <p className={cn('text-sm', dark ? 'text-amber-300' : 'text-amber-700')}>{notice}</p>}
       {error && <p className={cn('text-sm', dark ? 'text-red-400' : 'text-red-600')}>{error}</p>}

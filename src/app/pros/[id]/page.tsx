@@ -153,6 +153,32 @@ export default async function ProProfilePage({ params }: { params: Promise<{ id:
         </CardContent>
       </Card>
 
+      {pro.googleReviewUrl && (
+        <Card className="mb-6">
+          <CardContent className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-sm font-semibold text-gray-900">Google reviews</h2>
+              <a
+                href={pro.googleReviewUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex-shrink-0 text-sm font-medium text-brand-600 hover:underline"
+              >
+                View on Google →
+              </a>
+            </div>
+            {pro.googleRating != null && pro.googleReviewCount != null && (
+              <StarRating rating={pro.googleRating} count={pro.googleReviewCount} />
+            )}
+            <p className="text-xs text-gray-500">
+              Self-reported by the pro
+              {pro.googleReviewsUpdatedAt ? `, as of ${formatDate(pro.googleReviewsUpdatedAt)}` : ''} — not verified
+              or automatically updated by Repair Bee.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       {pro.portfolioPhotos.length > 0 && (
         <div className="mb-6">
           <h2 className="mb-3 text-lg font-bold text-gray-900">Past work</h2>

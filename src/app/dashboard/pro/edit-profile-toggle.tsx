@@ -30,6 +30,9 @@ interface ProfileValues {
   isInsured: boolean;
   licenseDocumentUrls: string[];
   portfolioPhotos: PortfolioPhoto[];
+  googleReviewUrl: string | null;
+  googleRating: number | null;
+  googleReviewCount: number | null;
 }
 
 // Maps the `editProfile` query param (set by a dashboard nudge link) to the
@@ -38,6 +41,7 @@ const EDIT_PROFILE_SECTIONS: Record<string, string> = {
   photo: 'profile-photo',
   license: 'license-insurance',
   portfolio: 'portfolio-photos',
+  googleReviews: 'google-reviews',
 };
 
 export function EditProfileToggle({

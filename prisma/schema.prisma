@@ -237,6 +237,18 @@ model ProProfile {
   // insurance, etc.) for admins to spot-check — never required, never
   // shown publicly.
   licenseDocumentUrls String[] @default([])
+  // Self-reported Google Business Profile rating, shown as a badge linking
+  // out to the real listing — same "self-reported, not verified" spirit as
+  // isLicensed/isInsured above. Deliberately not live-fetched from Google's
+  // API: that requires a billed API key and either an OAuth grant we can't
+  // realistically get approved for a review-display product, or an
+  // ongoing per-pro Places API cost; this gets a pro the same "trust badge"
+  // outcome at zero cost. googleReviewsUpdatedAt is shown as "as of" on the
+  // badge so a customer can judge how fresh the self-reported number is.
+  googleReviewUrl        String?
+  googleRating           Float?
+  googleReviewCount      Int?
+  googleReviewsUpdatedAt DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
   // Referral program: set once, at profile creation, from the `rb_ref`

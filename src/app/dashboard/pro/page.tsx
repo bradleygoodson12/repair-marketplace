@@ -326,6 +326,9 @@ export default async function ProDashboardPage() {
               isInsured: proProfile.isInsured,
               licenseDocumentUrls: proProfile.licenseDocumentUrls,
               portfolioPhotos,
+              googleReviewUrl: proProfile.googleReviewUrl,
+              googleRating: proProfile.googleRating,
+              googleReviewCount: proProfile.googleReviewCount,
             }}
           />
         </Suspense>

@@ -38,6 +38,12 @@ const schema = z.object({
     )
     .max(12)
     .optional(),
+  googleReviewUrl: z.string().trim().url().nullable().optional(),
+  googleRating: z.number().min(0).max(5).nullable().optional(),
+  googleReviewCount: z.number().int().nonnegative().nullable().optional(),
+}).refine((data) => !(data.googleRating != null || data.googleReviewCount != null) || !!data.googleReviewUrl, {
+  message: 'Add your Google review link along with the rating/count, so customers can verify it.',
+  path: ['googleReviewUrl'],
 });
 
 export async function POST(req: Request) {
@@ -52,6 +58,13 @@ export async function POST(req: Request) {
   }
 
   const { categoryIds, portfolioPhotos, ...profileData } = parsed.data;
+
+  // Stamped server-side, never trusted from the client -- "as of" on the
+  // public badge reflects when the pro actually last touched these fields,
+  // not whatever they could type in. Cleared back to null right along with
+  // the fields themselves if a pro removes their Google review info.
+  const hasGoogleReviewInfo = profileData.googleRating != null || profileData.googleReviewCount != null;
+  const googleReviewsUpdatedAt = hasGoogleReviewInfo ? new Date() : null;
 
   const existingProfile = await prisma.proProfile.findUnique({
     where: { userId: session.user.id },
@@ -124,9 +137,10 @@ export async function POST(req: Request) {
 
   const profile = await prisma.proProfile.upsert({
     where: { userId: session.user.id },
-    update: { ...profileData, serviceCity: location.city, serviceState: location.state },
+    update: { ...profileData, googleReviewsUpdatedAt, serviceCity: location.city, serviceState: location.state },
     create: {
       ...profileData,
+      googleReviewsUpdatedAt,
       serviceCity: location.city,
       serviceState: location.state,
       userId: session.user.id,
