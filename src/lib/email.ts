@@ -254,6 +254,32 @@ export async function sendInspectorReferralClaimEmail(params: {
   );
 }
 
+// Sent when someone submits a job request without being logged in (see
+// api/requests) and no account existed yet for their email — same reasoning
+// as sendInspectorReferralClaimEmail (reuses the password-reset flow for the
+// claim link), just for the self-serve guest path instead of an inspector
+// acting on someone else's behalf.
+export async function sendGuestRequestClaimEmail(params: {
+  to: string;
+  name: string;
+  requestTitle: string;
+  token: string;
+  expiresInDays: number;
+}) {
+  const url = `${origin()}/reset-password?token=${params.token}`;
+  await sendEmail(
+    params.to,
+    `Request submitted — "${params.requestTitle}"`,
+    layout(
+      'Your request is live',
+      `<p style="margin:0 0 8px;">Hi ${params.name}, we've posted <strong>${params.requestTitle}</strong> to matching pros in your area.</p>
+       <p style="margin:0 0 8px;">Set a password below to create your free account and see quotes as pros send them — this link works for ${params.expiresInDays} days.</p>`,
+      url,
+      'Set up my account',
+    ),
+  );
+}
+
 export async function sendNewMessageEmail(params: {
   to: string;
   requestTitle: string;

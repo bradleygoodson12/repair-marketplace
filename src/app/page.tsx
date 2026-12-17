@@ -117,6 +117,9 @@ export default async function HomePage() {
                 Upload a repair list
               </Link>
             </div>
+            <p className="-mt-2 text-sm text-gray-400">
+              Fixing a leak, repainting a room, or renovating — no account needed to get quotes.
+            </p>
 
             <ZipSearchForm />
 

@@ -30,10 +30,12 @@ export function RequestForm({
   categories,
   savedProperties = [],
   initialPhone,
+  isGuest = false,
 }: {
   categories: CategoryOption[];
   savedProperties?: SavedProperty[];
   initialPhone?: string | null;
+  isGuest?: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -50,6 +52,8 @@ export function RequestForm({
   const [zip, setZip] = useState('');
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [phone, setPhone] = useState(initialPhone ?? '');
+  const [guestName, setGuestName] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
   const [ccEmails, setCcEmails] = useState<string[]>(['']);
   const [payAtCloseRequested, setPayAtCloseRequested] = useState(false);
   const [termsAcknowledged, setTermsAcknowledged] = useState(false);
@@ -111,6 +115,8 @@ export function RequestForm({
         preferredDate: preferredDate || null,
         photoUrls,
         phone,
+        guestName: isGuest ? guestName : undefined,
+        guestEmail: isGuest ? guestEmail : undefined,
         ccEmails: ccEmails.map((e) => e.trim()).filter(Boolean),
         payAtCloseRequested,
         termsAcknowledged,
@@ -136,7 +142,13 @@ export function RequestForm({
 
     // Leave the overlay up (loading stays true) through the navigation itself,
     // so there's no flash of the empty form while the destination page loads.
-    router.push(`/requests/${data.id}`);
+    // A guest has no session to view /requests/[id] with — send them to a
+    // plain confirmation page instead and point them at their email.
+    if (isGuest) {
+      router.push(`/request/submitted?email=${encodeURIComponent(guestEmail)}`);
+    } else {
+      router.push(`/requests/${data.id}`);
+    }
   }
 
   const selectedCategoryName = categories.find((c) => c.id === categoryId)?.name;
@@ -215,6 +227,29 @@ export function RequestForm({
           onChange={(e) => setPreferredDate(e.target.value)}
         />
       </div>
+      {isGuest && (
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="guest-name" className="mb-1 block text-sm font-medium text-gray-700">
+              Your name
+            </label>
+            <Input id="guest-name" required value={guestName} onChange={(e) => setGuestName(e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor="guest-email" className="mb-1 block text-sm font-medium text-gray-700">
+              Your email
+            </label>
+            <Input
+              id="guest-email"
+              type="email"
+              required
+              placeholder="So we can send you your quotes"
+              value={guestEmail}
+              onChange={(e) => setGuestEmail(e.target.value)}
+            />
+          </div>
+        </div>
+      )}
       <div>
         <label htmlFor="request-phone" className="mb-1 block text-sm font-medium text-gray-700">
           Your phone number

@@ -4,12 +4,17 @@ import { z } from 'zod';
 
 import { isOwnBlobUrl } from '@/lib/attachments';
 import { authOptions } from '@/lib/auth';
-import { sendRequestSubmittedEmail } from '@/lib/email';
+import { createAuthToken } from '@/lib/auth-tokens';
+import { sendGuestRequestClaimEmail, sendRequestSubmittedEmail } from '@/lib/email';
+import { findOrCreateCustomerAccount } from '@/lib/find-or-create-customer';
 import { isInLaunchArea, OUT_OF_LAUNCH_AREA_MESSAGE } from '@/lib/launch-area';
 import { notifyMatchingPros } from '@/lib/notifications';
 import { notify } from '@/lib/notify';
 import { prisma } from '@/lib/prisma';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+
+const CLAIM_ACCOUNT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const CLAIM_ACCOUNT_TTL_DAYS = 7;
 
 const schema = z.object({
   categoryId: z.string(),
@@ -18,6 +23,10 @@ const schema = z.object({
   preferredDate: z.string().nullable().optional(),
   photoUrls: z.array(z.string().url().refine(isOwnBlobUrl, 'Must be an uploaded file.')).max(5).optional(),
   phone: z.string().trim().min(7, 'Enter a phone number.').max(30),
+  // Only used when posting without an account — ignored (the account's own
+  // name/email are used instead) when a session is present.
+  guestName: z.string().trim().min(1).max(200).optional(),
+  guestEmail: z.string().trim().email().max(200).optional(),
   // Extra people (e.g. the agent's buyer/seller) who get a copy of every
   // quote notification for this request.
   ccEmails: z.array(z.string().trim().email()).max(5).optional().default([]),
@@ -38,13 +47,15 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== 'CUSTOMER') {
+  if (session?.user && session.user.role !== 'CUSTOMER') {
     return NextResponse.json({ error: 'Only customers can post job requests.' }, { status: 403 });
   }
 
-  // Posting a request emails every matching pro — cap it so one account
-  // can't blast the same lead-notification fan-out over and over.
-  const allowed = await checkRateLimit(`post-request:${session.user.id}`, 20, 60 * 60 * 1000);
+  // Posting a request emails every matching pro — cap it so one account (or,
+  // for a signed-out submission, one IP) can't blast the same
+  // lead-notification fan-out over and over.
+  const rateLimitKey = session?.user ? `post-request:${session.user.id}` : `post-request:guest:${getClientIp(req)}`;
+  const allowed = await checkRateLimit(rateLimitKey, 20, 60 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json({ error: 'Too many job posts. Try again in a bit.' }, { status: 429 });
   }
@@ -62,6 +73,8 @@ export async function POST(req: Request) {
     preferredDate,
     photoUrls,
     phone,
+    guestName,
+    guestEmail,
     ccEmails,
     payAtCloseRequested,
     termsAcknowledged,
@@ -71,6 +84,32 @@ export async function POST(req: Request) {
     clientPhone,
     property,
   } = parsed.data;
+
+  // Resolve who this request belongs to: the signed-in customer, or — for a
+  // guest submission — an existing or brand-new CUSTOMER account found/made
+  // by email, same helper and claim-email pattern already used when an
+  // inspector names a client who has no account yet (see
+  // find-or-create-customer.ts and api/inspector/repair-documents).
+  let customerId: string;
+  let isNewOrUnclaimedAccount = false;
+  if (session?.user) {
+    customerId = session.user.id;
+  } else {
+    if (!guestName || !guestEmail) {
+      return NextResponse.json({ error: 'Enter your name and email.' }, { status: 400 });
+    }
+    const resolved = await findOrCreateCustomerAccount({ name: guestName, email: guestEmail, phone });
+    if (resolved.status === 'role_conflict') {
+      return NextResponse.json(
+        {
+          error: `${guestEmail} already has a Repair Bee account. Log in to post from there instead.`,
+        },
+        { status: 409 },
+      );
+    }
+    customerId = resolved.user.id;
+    isNewOrUnclaimedAccount = resolved.user.emailVerified === null;
+  }
 
   const category = await prisma.category.findUnique({ where: { id: categoryId } });
   if (!category) {
@@ -85,15 +124,15 @@ export async function POST(req: Request) {
     // Kept on the account (not just this request) so it's already filled in
     // next time, and so it's there the moment any future request of theirs
     // gets accepted — not shared with a pro until then (see requests/[id]).
-    await tx.user.update({ where: { id: session.user.id }, data: { phone } });
+    await tx.user.update({ where: { id: customerId }, data: { phone } });
 
     const createdProperty = await tx.property.create({
-      data: { ownerId: session.user.id, ...property },
+      data: { ownerId: customerId, ...property },
     });
 
     return tx.serviceRequest.create({
       data: {
-        customerId: session.user.id,
+        customerId,
         propertyId: createdProperty.id,
         categoryId,
         title,
@@ -112,17 +151,37 @@ export async function POST(req: Request) {
   });
 
   after(() => notifyMatchingPros(request.id));
-  if (session.user.email) {
+
+  // A signed-in customer gets the normal "your request is live" email and
+  // can go straight to the request page. A guest — whether this created a
+  // brand-new account or found an existing one that was never claimed —
+  // instead gets a claim link, since there's no session to show them
+  // anything with yet; everyone else just gets the normal confirmation.
+  if (session?.user?.email) {
     after(() => sendRequestSubmittedEmail({ to: session.user.email!, requestTitle: title, requestId: request.id }));
+  } else if (isNewOrUnclaimedAccount && guestEmail) {
+    after(async () => {
+      const token = await createAuthToken(customerId, 'PASSWORD_RESET', CLAIM_ACCOUNT_TTL_MS);
+      await sendGuestRequestClaimEmail({
+        to: guestEmail,
+        name: guestName!,
+        requestTitle: title,
+        token,
+        expiresInDays: CLAIM_ACCOUNT_TTL_DAYS,
+      });
+    });
+  } else if (guestEmail) {
+    after(() => sendRequestSubmittedEmail({ to: guestEmail, requestTitle: title, requestId: request.id }));
   }
+
   after(() =>
     notify({
-      userId: session.user.id,
+      userId: customerId,
       type: 'REQUEST_SUBMITTED',
       title: `Request submitted: ${title}`,
       url: `/requests/${request.id}`,
     }),
   );
 
-  return NextResponse.json({ id: request.id });
+  return NextResponse.json({ id: request.id, claimRequired: isNewOrUnclaimedAccount });
 }

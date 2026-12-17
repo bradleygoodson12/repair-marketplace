@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 
 import { authOptions } from '@/lib/auth';
 import { sanitizeFilename } from '@/lib/filename';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const MAX_BYTES = 4 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -11,8 +12,16 @@ const PDF_TYPE = 'application/pdf';
 
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
+
+  // Signed-out callers only reach this from the guest job-request form
+  // (photos only — never a PDF, and never the repair-document/license-style
+  // uploads elsewhere, which all require a session). Rate-limited by IP
+  // since there's no account to key off of.
   if (!session?.user) {
-    return NextResponse.json({ error: 'Not authenticated.' }, { status: 401 });
+    const allowed = await checkRateLimit(`upload:guest:${getClientIp(request)}`, 20, 60 * 60 * 1000);
+    if (!allowed) {
+      return NextResponse.json({ error: 'Too many uploads. Try again in a bit.' }, { status: 429 });
+    }
   }
 
   const formData = await request.formData();
@@ -22,6 +31,9 @@ export async function POST(request: Request) {
   }
 
   const isPdf = file.type === PDF_TYPE;
+  if (isPdf && !session?.user) {
+    return NextResponse.json({ error: 'Not authenticated.' }, { status: 401 });
+  }
   const allowedTypes = isPdf ? [PDF_TYPE] : IMAGE_TYPES;
   if (!allowedTypes.includes(file.type)) {
     return NextResponse.json({ error: 'Unsupported file type.' }, { status: 400 });
