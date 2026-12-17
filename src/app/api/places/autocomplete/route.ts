@@ -20,23 +20,31 @@ export async function GET(req: Request) {
     return NextResponse.json({ predictions: [] });
   }
 
-  const url = new URL('https://maps.googleapis.com/maps/api/place/autocomplete/json');
-  url.searchParams.set('input', input);
-  url.searchParams.set('key', apiKey);
-  url.searchParams.set('components', 'country:us');
-  url.searchParams.set('types', 'address');
-
   try {
-    const res = await fetch(url.toString());
+    const res = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': apiKey,
+        'X-Goog-FieldMask': 'suggestions.placePrediction.placeId,suggestions.placePrediction.text',
+      },
+      body: JSON.stringify({
+        input,
+        includedRegionCodes: ['us'],
+        includedPrimaryTypes: ['street_address', 'premise', 'subpremise'],
+      }),
+    });
     const data = await res.json();
-    if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
-      console.error('Places autocomplete error', data.status, data.error_message);
+    if (!res.ok) {
+      console.error('Places autocomplete error', res.status, data.error?.message);
       return NextResponse.json({ predictions: [] });
     }
-    const predictions = (data.predictions ?? []).map((p: { place_id: string; description: string }) => ({
-      placeId: p.place_id,
-      description: p.description,
-    }));
+    const predictions = (data.suggestions ?? [])
+      .map((s: { placePrediction?: { placeId: string; text?: { text: string } } }) => s.placePrediction)
+      .filter((p: { placeId: string; text?: { text: string } } | undefined): p is { placeId: string; text: { text: string } } =>
+        Boolean(p?.placeId && p.text?.text),
+      )
+      .map((p: { placeId: string; text: { text: string } }) => ({ placeId: p.placeId, description: p.text.text }));
     return NextResponse.json({ predictions });
   } catch (error) {
     console.error('Places autocomplete request failed', error);

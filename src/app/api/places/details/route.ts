@@ -3,14 +3,14 @@ import { NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 interface AddressComponent {
-  long_name: string;
-  short_name: string;
+  longText: string;
+  shortText: string;
   types: string[];
 }
 
 function componentByType(components: AddressComponent[], type: string, useShortName = false) {
   const match = components.find((c) => c.types.includes(type));
-  return match ? (useShortName ? match.short_name : match.long_name) : '';
+  return match ? (useShortName ? match.shortText : match.longText) : '';
 }
 
 export async function GET(req: Request) {
@@ -29,20 +29,20 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Missing place_id.' }, { status: 400 });
   }
 
-  const url = new URL('https://maps.googleapis.com/maps/api/place/details/json');
-  url.searchParams.set('place_id', placeId);
-  url.searchParams.set('key', apiKey);
-  url.searchParams.set('fields', 'address_component');
-
   try {
-    const res = await fetch(url.toString());
+    const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
+      headers: {
+        'X-Goog-Api-Key': apiKey,
+        'X-Goog-FieldMask': 'addressComponents',
+      },
+    });
     const data = await res.json();
-    if (data.status !== 'OK') {
-      console.error('Places details error', data.status, data.error_message);
+    if (!res.ok) {
+      console.error('Places details error', res.status, data.error?.message);
       return NextResponse.json({ error: 'Could not look up that address.' }, { status: 502 });
     }
 
-    const components: AddressComponent[] = data.result?.address_components ?? [];
+    const components: AddressComponent[] = data.addressComponents ?? [];
     const streetNumber = componentByType(components, 'street_number');
     const route = componentByType(components, 'route');
     const addressLine1 = [streetNumber, route].filter(Boolean).join(' ');
