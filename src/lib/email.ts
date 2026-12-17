@@ -948,6 +948,20 @@ export async function sendMarketRequestEmail(params: {
   );
 }
 
+export async function sendRefundIssuedEmail(params: { to: string; amountCents: number }) {
+  await sendEmail(
+    params.to,
+    'A refund has been issued to your card',
+    layout(
+      'Refund issued',
+      `<p style="margin:0 0 8px;">We've issued a refund of <strong>${formatCents(params.amountCents)}</strong> to the card on file.</p>
+       <p style="margin:0;">It can take 5-10 business days to show up on your statement, depending on your bank.</p>`,
+      `${origin()}/dashboard/pro/receipts`,
+      'View receipts',
+    ),
+  );
+}
+
 export async function sendNewProPendingEmail(params: { to: string; businessName: string }) {
   const url = `${origin()}/admin/pros`;
   await sendEmail(

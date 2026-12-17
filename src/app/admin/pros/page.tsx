@@ -89,6 +89,12 @@ export default async function AdminProsPage() {
                     }}
                   />
                   <VerifyButton proId={pro.id} verified={pro.verified} />
+                  <Link
+                    href={`/admin/pros/${pro.id}/billing`}
+                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    Billing
+                  </Link>
                 </div>
               </div>
 
