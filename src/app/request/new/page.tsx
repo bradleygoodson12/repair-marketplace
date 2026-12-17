@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { getServerSession } from 'next-auth';
-import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,11 +9,10 @@ import { RequestForm } from './request-form';
 
 export default async function NewRequestPage() {
   const session = await getServerSession(authOptions);
-  // Logged-in pros/inspectors/admins don't post jobs; a signed-out visitor
-  // is a guest, which is allowed (see api/requests) — only an account of
-  // the wrong role is turned away.
-  if (session?.user && session.user.role !== 'CUSTOMER') redirect('/');
-
+  // A signed-out visitor is a guest, which is allowed (see api/requests). A
+  // logged-in non-customer (pro/inspector/admin) still sees the form, same
+  // as before guest posting existed — the API's existing role check is what
+  // turns them away, with a clear inline error, if they actually submit.
   const [categories, savedProperties, user] = await Promise.all([
     prisma.category.findMany({ orderBy: { name: 'asc' } }),
     session?.user
