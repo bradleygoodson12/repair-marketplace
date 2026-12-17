@@ -280,6 +280,32 @@ export async function sendGuestRequestClaimEmail(params: {
   );
 }
 
+// Sent right after a signed-out visitor starts the repair-list upload flow
+// (see api/guest-session) and gets auto-logged-in to continue in the same
+// sitting — unlike sendGuestRequestClaimEmail, nothing downstream is
+// blocked on this landing (they're already in), so it's just here to let
+// them get back in later from a different device or after this session
+// expires.
+export async function sendGuestAccountStartedEmail(params: {
+  to: string;
+  name: string;
+  token: string;
+  expiresInDays: number;
+}) {
+  const url = `${origin()}/reset-password?token=${params.token}`;
+  await sendEmail(
+    params.to,
+    'Your Repair Bee account is ready',
+    layout(
+      'Your account is ready',
+      `<p style="margin:0 0 8px;">Hi ${params.name}, we've started a free Repair Bee account for you so you can track your repair requests and see quotes as pros send them.</p>
+       <p style="margin:0 0 8px;">Set a password below any time so you can always get back in — this link works for ${params.expiresInDays} days.</p>`,
+      url,
+      'Set my password',
+    ),
+  );
+}
+
 export async function sendNewMessageEmail(params: {
   to: string;
   requestTitle: string;
