@@ -47,9 +47,6 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
-  if (session?.user && session.user.role !== 'CUSTOMER') {
-    return NextResponse.json({ error: 'Only customers can post job requests.' }, { status: 403 });
-  }
 
   // Posting a request emails every matching pro — cap it so one account (or,
   // for a signed-out submission, one IP) can't blast the same
