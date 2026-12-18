@@ -13,17 +13,6 @@ const PDF_TYPE = 'application/pdf';
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
 
-  // Signed-out callers only reach this from the guest job-request form
-  // (photos only — never a PDF, and never the repair-document/license-style
-  // uploads elsewhere, which all require a session). Rate-limited by IP
-  // since there's no account to key off of.
-  if (!session?.user) {
-    const allowed = await checkRateLimit(`upload:guest:${getClientIp(request)}`, 20, 60 * 60 * 1000);
-    if (!allowed) {
-      return NextResponse.json({ error: 'Too many uploads. Try again in a bit.' }, { status: 429 });
-    }
-  }
-
   const formData = await request.formData();
   const file = formData.get('file');
   if (!(file instanceof File)) {
@@ -34,6 +23,21 @@ export async function POST(request: Request) {
   if (isPdf && !session?.user) {
     return NextResponse.json({ error: 'Not authenticated.' }, { status: 401 });
   }
+
+  // Signed-out callers only reach this from the guest job-request form
+  // (photos only — never a PDF, and never the repair-document/license-style
+  // uploads elsewhere, which all require a session). Rate-limited by IP
+  // since there's no account to key off of. Checked only now that the PDF
+  // rejection above has already run, so a guest spamming PDF attempts can't
+  // burn through their legitimate photo-upload quota on requests that were
+  // always going to be rejected anyway.
+  if (!session?.user) {
+    const allowed = await checkRateLimit(`upload:guest:${getClientIp(request)}`, 20, 60 * 60 * 1000);
+    if (!allowed) {
+      return NextResponse.json({ error: 'Too many uploads. Try again in a bit.' }, { status: 429 });
+    }
+  }
+
   const allowedTypes = isPdf ? [PDF_TYPE] : IMAGE_TYPES;
   if (!allowedTypes.includes(file.type)) {
     return NextResponse.json({ error: 'Unsupported file type.' }, { status: 400 });

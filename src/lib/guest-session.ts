@@ -23,7 +23,16 @@ export async function establishGuestSession(user: Pick<User, 'id' | 'name' | 'em
   const secret = process.env.NEXTAUTH_SECRET;
   if (!secret) throw new Error('NEXTAUTH_SECRET is not set.');
 
-  const useSecureCookie = (process.env.NEXTAUTH_URL ?? '').startsWith('https://') || !!process.env.VERCEL;
+  // Mirrors next-auth's own precedence exactly (see detectOrigin in
+  // node_modules/next-auth/src/utils/detect-origin.ts): an explicitly
+  // configured NEXTAUTH_URL always wins, even on Vercel — it is NOT just
+  // one more signal to OR in. Getting this wrong would set the cookie
+  // under the wrong name (__Secure-prefixed or not) from what next-auth's
+  // own session endpoint looks for, silently breaking the auto-login.
+  const nextAuthUrl = process.env.NEXTAUTH_URL;
+  const useSecureCookie = nextAuthUrl
+    ? nextAuthUrl.startsWith('https://')
+    : !!(process.env.VERCEL ?? process.env.AUTH_TRUST_HOST);
   const cookieName = useSecureCookie ? '__Secure-next-auth.session-token' : 'next-auth.session-token';
 
   const token = await encode({
