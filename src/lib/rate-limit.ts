@@ -18,9 +18,28 @@ export async function checkRateLimit(key: string, limit: number, windowMs: numbe
   return true;
 }
 
+function firstForwardedIp(forwarded: string | null | undefined): string | null {
+  if (!forwarded) return null;
+  const first = forwarded.split(',')[0]?.trim();
+  return first || null;
+}
+
 /** Best-effort client IP from standard proxy headers (Vercel sets x-forwarded-for). */
 export function getClientIp(req: Request): string {
-  const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return req.headers.get('x-real-ip') || 'unknown';
+  return firstForwardedIp(req.headers.get('x-forwarded-for')) ?? req.headers.get('x-real-ip') ?? 'unknown';
+}
+
+/**
+ * Same as getClientIp, but for callers that only have NextAuth's plain
+ * headers object (e.g. CredentialsProvider's authorize(credentials, req))
+ * instead of a Fetch API Request.
+ */
+export function getClientIpFromHeaders(headers: Record<string, unknown> | undefined): string {
+  const forwarded = headers?.['x-forwarded-for'];
+  const realIp = headers?.['x-real-ip'];
+  return (
+    firstForwardedIp(typeof forwarded === 'string' ? forwarded : null) ??
+    (typeof realIp === 'string' ? realIp : null) ??
+    'unknown'
+  );
 }
