@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { stripe } from '@/lib/stripe';
+import { isMissingResourceError, stripe } from '@/lib/stripe';
 
 // One Stripe Customer per pro, reused across every checkout (quote fee or
 // subscription) rather than letting Checkout create one ad hoc per session —
@@ -13,10 +13,12 @@ export async function getOrCreateStripeCustomerId(
     try {
       const existing = await stripe.customers.retrieve(proProfile.stripeCustomerId);
       if (!existing.deleted) return proProfile.stripeCustomerId;
-    } catch {
-      // Saved ID doesn't resolve on Stripe anymore — e.g. it was created
-      // against different API keys before a reset. Fall through and mint
-      // a fresh customer instead of failing checkout forever.
+    } catch (error) {
+      // Only a genuinely-gone customer (e.g. created against different API
+      // keys before a reset) falls through to mint a fresh one — anything
+      // else (a rate limit, a timeout) must not silently fragment this
+      // pro's billing history across a second Stripe customer.
+      if (!isMissingResourceError(error)) throw error;
     }
   }
 

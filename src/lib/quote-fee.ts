@@ -1,6 +1,5 @@
-import { QUOTE_PRICE_CENTS } from '@/lib/pricing';
 import { prisma } from '@/lib/prisma';
-import { stripe } from '@/lib/stripe';
+import { isMissingResourceError, stripe } from '@/lib/stripe';
 
 // Shared by the initial quote submission (which creates the checkout
 // inline) and the standalone "complete payment" retry route, so a pro who
@@ -11,6 +10,11 @@ export async function createQuoteFeeCheckoutSession(params: {
   requestId: string;
   requestTitle: string;
   stripeCustomerId: string;
+  // The amount actually stored on the quote (quote.quoteFeeRequiredCents),
+  // locked in at submission time — never QUOTE_PRICE_CENTS read live, which
+  // would silently reprice an existing unpaid quote if that constant ever
+  // changes before the pro gets around to paying it.
+  amountCents: number;
 }) {
   const origin = process.env.NEXTAUTH_URL || 'http://localhost:3000';
 
@@ -28,8 +32,13 @@ export async function createQuoteFeeCheckoutSession(params: {
       if (existingSession.status === 'open' && existingSession.url) {
         return existingSession.url;
       }
-    } catch {
-      // Session not found or unreadable — fall through and create a new one.
+    } catch (error) {
+      // Only a genuinely-gone session falls through to create a new one —
+      // a transient failure here must not risk minting a second valid
+      // Checkout Session alongside one that's actually still open and
+      // payable (the exact double-charge risk this reuse check exists to
+      // prevent).
+      if (!isMissingResourceError(error)) throw error;
     }
   }
 
@@ -43,7 +52,7 @@ export async function createQuoteFeeCheckoutSession(params: {
         price_data: {
           currency: 'usd',
           product_data: { name: `Quote fee: ${params.requestTitle}` },
-          unit_amount: QUOTE_PRICE_CENTS,
+          unit_amount: params.amountCents,
         },
         quantity: 1,
       },
@@ -56,6 +65,11 @@ export async function createQuoteFeeCheckoutSession(params: {
       invoice_data: { description: `Repair Bee quote fee — ${params.requestTitle}` },
     },
     metadata: { kind: 'quote_fee', quoteId: params.quoteId },
+    // Session metadata alone doesn't carry over to the PaymentIntent Stripe
+    // creates underneath it — copying it here too is what lets the admin
+    // refund tool (api/admin/billing/refund) map a PaymentIntent id straight
+    // back to this quote, since that's all it has to go on.
+    payment_intent_data: { metadata: { kind: 'quote_fee', quoteId: params.quoteId } },
     success_url: `${origin}/dashboard/pro?quote=paid`,
     cancel_url: `${origin}/requests/${params.requestId}?quote=payment_cancelled`,
   });

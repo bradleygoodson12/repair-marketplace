@@ -58,6 +58,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         requestId: booking.requestId,
         requestTitle: booking.request.title,
         stripeCustomerId,
+        amountCents: feeRequiredCents,
       });
       return NextResponse.json({ id: changeOrder.id, checkoutUrl });
     } catch (error) {

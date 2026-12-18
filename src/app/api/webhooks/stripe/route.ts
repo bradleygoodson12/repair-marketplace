@@ -43,24 +43,33 @@ async function handleQuoteFeeCheckout(checkoutSession: Stripe.Checkout.Session) 
   const { kind, quoteId } = checkoutSession.metadata ?? {};
   if (kind !== 'quote_fee' || !quoteId) return;
 
-  const existing = await prisma.quote.findUnique({ where: { id: quoteId } });
-  if (!existing) return;
-  // Stripe delivers webhooks at-least-once — a quote already marked paid
-  // means this is a duplicate delivery, so skip re-notifying the customer.
-  const alreadyPaid = !!existing.quoteFeePaidAt;
-
-  const quote = await prisma.quote.update({
-    where: { id: quoteId },
+  // Stripe delivers webhooks at-least-once, so two deliveries can race here.
+  // Gating the update on quoteFeePaidAt: null makes the DB itself the
+  // arbiter of which delivery is "first" — only one concurrent update can
+  // match this where clause — instead of a separate read-then-check that
+  // both deliveries could pass before either writes.
+  const { count: firstDelivery } = await prisma.quote.updateMany({
+    where: { id: quoteId, quoteFeePaidAt: null },
     data: { quoteFeePaidAt: new Date(), stripeSessionId: checkoutSession.id },
+  });
+
+  const quote = await prisma.quote.findUnique({
+    where: { id: quoteId },
     include: {
       request: { include: { customer: true, property: true } },
       proProfile: { include: { user: true } },
     },
   });
+  if (!quote) return;
+
+  if (!firstDelivery) {
+    // Already paid by an earlier delivery — still keep the session id current.
+    await prisma.quote.update({ where: { id: quoteId }, data: { stripeSessionId: checkoutSession.id } });
+  }
 
   await prisma.serviceRequest.update({ where: { id: quote.requestId }, data: { status: 'QUOTED' } });
 
-  if (alreadyPaid) return;
+  if (!firstDelivery) return;
 
   const propertyAddress = `${quote.request.property.addressLine1}, ${quote.request.property.city}, ${quote.request.property.state}`;
 
@@ -105,16 +114,21 @@ async function handleChangeOrderFeeCheckout(checkoutSession: Stripe.Checkout.Ses
   const { kind, changeOrderId } = checkoutSession.metadata ?? {};
   if (kind !== 'change_order_fee' || !changeOrderId) return;
 
-  const existing = await prisma.changeOrder.findUnique({ where: { id: changeOrderId } });
-  if (!existing) return;
-  const alreadyPaid = !!existing.feePaidAt;
-
-  await prisma.changeOrder.update({
-    where: { id: changeOrderId },
+  // See handleQuoteFeeCheckout above: gating on feePaidAt: null makes the
+  // DB the arbiter of which of Stripe's (at-least-once) deliveries is
+  // first, closing the same race a read-then-check would leave open.
+  const { count: firstDelivery } = await prisma.changeOrder.updateMany({
+    where: { id: changeOrderId, feePaidAt: null },
     data: { feePaidAt: new Date(), stripeSessionId: checkoutSession.id },
   });
 
-  if (alreadyPaid) return;
+  if (!firstDelivery) {
+    const existing = await prisma.changeOrder.findUnique({ where: { id: changeOrderId } });
+    if (!existing) return;
+    // Already paid by an earlier delivery — still keep the session id current.
+    await prisma.changeOrder.update({ where: { id: changeOrderId }, data: { stripeSessionId: checkoutSession.id } });
+    return;
+  }
 
   await notifyChangeOrderLive(changeOrderId);
 }
