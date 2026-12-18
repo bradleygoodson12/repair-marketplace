@@ -41,26 +41,33 @@ export async function POST(req: Request) {
   const { name, email, phone } = parsed.data;
 
   const resolved = await findOrCreateCustomerAccount({ name, email, phone });
-  if (resolved.status === 'role_conflict') {
+  // Only a brand-new account (made right now, by this exact request) is
+  // safe to log the caller straight into. A 'found' account — even one
+  // that's never been claimed — already has *some* prior claim on this
+  // email (the real owner, or an earlier guest session), and we have no
+  // proof this caller is that same person; auto-logging them in would be a
+  // full session takeover of someone else's account. role_conflict gets the
+  // identical response so the two can't be told apart from the outside.
+  if (resolved.status !== 'created') {
     return NextResponse.json(
-      { error: `${email} already has a Repair Bee account. Log in to continue from there instead.` },
+      {
+        error: `${email} already has a Repair Bee account. Log in, or use "Forgot password" to get back in, then continue from there.`,
+      },
       { status: 409 },
     );
   }
 
   await establishGuestSession(resolved.user);
 
-  if (resolved.user.emailVerified === null) {
-    after(async () => {
-      const token = await createAuthToken(resolved.user.id, 'PASSWORD_RESET', CLAIM_ACCOUNT_TTL_MS);
-      await sendGuestAccountStartedEmail({
-        to: resolved.user.email,
-        name: resolved.user.name,
-        token,
-        expiresInDays: CLAIM_ACCOUNT_TTL_DAYS,
-      });
+  after(async () => {
+    const token = await createAuthToken(resolved.user.id, 'PASSWORD_RESET', CLAIM_ACCOUNT_TTL_MS);
+    await sendGuestAccountStartedEmail({
+      to: resolved.user.email,
+      name: resolved.user.name,
+      token,
+      expiresInDays: CLAIM_ACCOUNT_TTL_DAYS,
     });
-  }
+  });
 
   return NextResponse.json({ ok: true });
 }

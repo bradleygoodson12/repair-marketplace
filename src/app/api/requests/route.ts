@@ -96,10 +96,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Enter your name and email.' }, { status: 400 });
     }
     const resolved = await findOrCreateCustomerAccount({ name: guestName, email: guestEmail, phone });
-    if (resolved.status === 'role_conflict') {
+    // A non-customer account, or a real, already-claimed (verified)
+    // customer account, both mean someone already has an established claim
+    // on this email — writing a new request into their account with no
+    // proof the submitter owns that inbox would let anyone plant data in a
+    // stranger's real account. Both get the identical response so neither
+    // can be told apart from the outside. An unclaimed ('found' but never
+    // verified) account is still fair game, same as before — nobody has a
+    // real claim on it yet.
+    if (resolved.status === 'role_conflict' || (resolved.status === 'found' && resolved.user.emailVerified !== null)) {
       return NextResponse.json(
         {
-          error: `${guestEmail} already has a Repair Bee account. Log in to post from there instead.`,
+          error: `${guestEmail} already has a Repair Bee account. Log in to post this request from there instead.`,
         },
         { status: 409 },
       );
