@@ -41,7 +41,7 @@ export default function ProSignupLandingPage() {
             Get matched with local homeowners who need your services, send quotes, and get paid directly — no
             commissions, ever.
           </p>
-          <Link href="/signup">
+          <Link href="/signup?role=PRO">
             <Button
               size="lg"
               className="mt-8 rounded-full px-8 shadow-[0_8px_24px_-6px_rgba(240,180,41,0.4)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-8px_rgba(240,180,41,0.55)]"

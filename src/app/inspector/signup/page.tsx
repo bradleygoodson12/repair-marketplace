@@ -20,7 +20,7 @@ export default function InspectorSignupLandingPage() {
             A free referral link for every inspection you do, plus a place to recommend the contractors you already
             trust.
           </p>
-          <Link href="/signup">
+          <Link href="/signup?role=INSPECTOR">
             <Button size="lg" className="mt-8">
               Sign up as an inspector
             </Button>
