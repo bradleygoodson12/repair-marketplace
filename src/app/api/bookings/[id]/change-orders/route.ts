@@ -1,7 +1,8 @@
 import { getServerSession } from 'next-auth';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 
+import { reportAdminError } from '@/lib/admin-alerts';
 import { authOptions } from '@/lib/auth';
 import { createChangeOrderFeeCheckoutSession, notifyChangeOrderLive } from '@/lib/change-order-fee';
 import { prisma } from '@/lib/prisma';
@@ -63,6 +64,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ id: changeOrder.id, checkoutUrl });
     } catch (error) {
       console.error('Failed to start change order fee checkout', error);
+      after(() => reportAdminError('change-order-fee-checkout:submit', error, { changeOrderId: changeOrder.id }));
       return NextResponse.json(
         { id: changeOrder.id, error: 'Your change order is saved, but payment could not be started — try again shortly.' },
         { status: 502 },

@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 
+import { reportAdminError } from '@/lib/admin-alerts';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 // Server-proxied so the Google Places key stays server-side rather than
@@ -37,6 +38,11 @@ export async function GET(req: Request) {
     const data = await res.json();
     if (!res.ok) {
       console.error('Places autocomplete error', res.status, data.error?.message);
+      after(() =>
+        reportAdminError('places:autocomplete', new Error(data.error?.message ?? `HTTP ${res.status}`), {
+          status: res.status,
+        }),
+      );
       return NextResponse.json({ predictions: [] });
     }
     const predictions = (data.suggestions ?? [])
@@ -48,6 +54,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ predictions });
   } catch (error) {
     console.error('Places autocomplete request failed', error);
+    after(() => reportAdminError('places:autocomplete', error));
     return NextResponse.json({ predictions: [] });
   }
 }

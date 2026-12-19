@@ -1,7 +1,8 @@
 import { getServerSession } from 'next-auth';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import type Stripe from 'stripe';
 
+import { reportAdminError } from '@/lib/admin-alerts';
 import { authOptions } from '@/lib/auth';
 import { SUBSCRIPTION_PRICE_CENTS } from '@/lib/pricing';
 import { prisma } from '@/lib/prisma';
@@ -62,6 +63,7 @@ export async function POST() {
     return NextResponse.json({ url: checkoutSession.url });
   } catch (error) {
     console.error('Failed to start subscription checkout', error);
+    after(() => reportAdminError('subscription:checkout', error, { proProfileId: proProfile.id }));
     return NextResponse.json({ error: 'Could not start checkout — try again shortly.' }, { status: 502 });
   }
 }

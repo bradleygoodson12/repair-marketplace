@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 
+import { reportAdminError } from '@/lib/admin-alerts';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 interface AddressComponent {
@@ -39,6 +40,11 @@ export async function GET(req: Request) {
     const data = await res.json();
     if (!res.ok) {
       console.error('Places details error', res.status, data.error?.message);
+      after(() =>
+        reportAdminError('places:details', new Error(data.error?.message ?? `HTTP ${res.status}`), {
+          status: res.status,
+        }),
+      );
       return NextResponse.json({ error: 'Could not look up that address.' }, { status: 502 });
     }
 
@@ -54,6 +60,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ addressLine1, city, state, zip });
   } catch (error) {
     console.error('Places details request failed', error);
+    after(() => reportAdminError('places:details', error));
     return NextResponse.json({ error: 'Could not look up that address.' }, { status: 502 });
   }
 }

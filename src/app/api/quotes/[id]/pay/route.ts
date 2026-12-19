@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 
+import { reportAdminError } from '@/lib/admin-alerts';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { createQuoteFeeCheckoutSession } from '@/lib/quote-fee';
@@ -43,6 +44,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ url: checkoutUrl });
   } catch (error) {
     console.error('Failed to start quote fee checkout', error);
+    after(() => reportAdminError('quote-fee-checkout:retry', error, { quoteId: quote.id }));
     return NextResponse.json({ error: 'Could not start payment — try again shortly.' }, { status: 502 });
   }
 }

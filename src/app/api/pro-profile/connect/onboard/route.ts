@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 
+import { reportAdminError } from '@/lib/admin-alerts';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { createConnectOnboardingLink } from '@/lib/stripe-connect';
@@ -27,6 +28,7 @@ export async function POST() {
     return NextResponse.json({ url });
   } catch (error) {
     console.error('Failed to start Stripe Connect onboarding', error);
+    after(() => reportAdminError('stripe-connect:onboard', error, { proProfileId: proProfile.id }));
     return NextResponse.json({ error: 'Could not start verification — try again shortly.' }, { status: 502 });
   }
 }

@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth';
 import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 
+import { reportAdminError } from '@/lib/admin-alerts';
 import { authOptions } from '@/lib/auth';
 import { sendQuoteConfirmationEmail, sendQuoteRevisedEmail, sendQuoteSubmittedEmail } from '@/lib/email';
 import { notify } from '@/lib/notify';
@@ -132,6 +133,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ id: quote.id, checkoutUrl });
     } catch (error) {
       console.error('Failed to start quote fee checkout', error);
+      after(() => reportAdminError('quote-fee-checkout:submit', error, { quoteId: quote.id }));
       return NextResponse.json(
         { id: quote.id, error: 'Your quote is saved, but payment could not be started — try again shortly.' },
         { status: 502 },

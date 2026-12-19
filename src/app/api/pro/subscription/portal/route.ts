@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 
+import { reportAdminError } from '@/lib/admin-alerts';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
@@ -26,6 +27,7 @@ export async function POST() {
     return NextResponse.json({ url: portalSession.url });
   } catch (error) {
     console.error('Failed to create billing portal session', error);
+    after(() => reportAdminError('subscription:portal', error, { proProfileId: proProfile.id }));
     return NextResponse.json({ error: 'Could not open billing portal — try again shortly.' }, { status: 502 });
   }
 }
