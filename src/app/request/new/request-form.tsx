@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input, Select, Textarea } from '@/components/ui/input';
 import { PhotoUploader } from '@/components/photo-uploader';
 import { TermsAcknowledgmentCheckbox } from '@/components/terms-acknowledgment-checkbox';
+import { cn } from '@/lib/utils';
 
 const MIN_CONNECTING_MS = 1400;
 
@@ -165,6 +166,33 @@ export function RequestForm({
         />
       )}
       <div>
+        <span className="mb-2 block text-sm font-medium text-gray-700">Who&apos;s posting this?</span>
+        <div role="group" aria-label="Who's posting this?" className="inline-flex rounded-full border border-gray-300 p-1">
+          <button
+            type="button"
+            onClick={() => setPostedAsAgent(false)}
+            aria-pressed={!postedAsAgent}
+            className={cn(
+              'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+              !postedAsAgent ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900',
+            )}
+          >
+            Homeowner
+          </button>
+          <button
+            type="button"
+            onClick={() => setPostedAsAgent(true)}
+            aria-pressed={postedAsAgent}
+            className={cn(
+              'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+              postedAsAgent ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900',
+            )}
+          >
+            Real estate agent
+          </button>
+        </div>
+      </div>
+      <div>
         <div className="mb-1 flex items-center justify-between">
           <label htmlFor="request-category" className="block text-sm font-medium text-gray-700">
             Service category
@@ -309,18 +337,10 @@ export function RequestForm({
         )}
       </div>
 
-      <div className="rounded-lg border border-gray-200 p-3">
-        <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
-          <input
-            type="checkbox"
-            checked={postedAsAgent}
-            onChange={(e) => setPostedAsAgent(e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300"
-          />
-          I'm a real estate agent posting this on behalf of a client
-        </label>
-        {postedAsAgent && (
-          <div className="mt-3 flex flex-col gap-3">
+      {postedAsAgent && (
+        <div className="rounded-lg border border-gray-200 p-3">
+          <p className="mb-3 text-sm font-medium text-gray-700">Client details</p>
+          <div className="flex flex-col gap-3">
             <div>
               <label htmlFor="client-name" className="mb-1 block text-sm font-medium text-gray-700">
                 Client name
@@ -345,8 +365,8 @@ export function RequestForm({
               Shared with the pro once you hire them, so they know who to coordinate access and scheduling with.
             </p>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <h3 className="mt-2 font-semibold text-gray-900">Property address</h3>
       {savedProperties.length > 0 && (
