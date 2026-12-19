@@ -12,6 +12,7 @@ const navLinks = [
   { href: '/categories', label: 'Browse services' },
   { href: '/how-it-works', label: 'How it works' },
   { href: '/pro/signup', label: 'Become a pro' },
+  { href: '/how-it-works#agents', label: 'For agents' },
   { href: '/inspector/signup', label: 'For inspectors' },
 ];
 
@@ -32,7 +33,13 @@ export function Navbar() {
   // full list up top.
   const topNavLinks =
     session?.user.role === 'CUSTOMER'
-      ? navLinks.filter((l) => l.href !== '/how-it-works' && l.href !== '/pro/signup' && l.href !== '/inspector/signup')
+      ? navLinks.filter(
+          (l) =>
+            l.href !== '/how-it-works' &&
+            l.href !== '/pro/signup' &&
+            l.href !== '/how-it-works#agents' &&
+            l.href !== '/inspector/signup',
+        )
       : navLinks;
 
   return (
