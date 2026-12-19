@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 
+import { CategoryIcon } from '@/components/category-icon';
 import { ProCard } from '@/components/pro-card';
 import { Button } from '@/components/ui/button';
 import { prisma } from '@/lib/prisma';
@@ -95,8 +96,11 @@ export default async function CategoryDetailPage({
     <div className="mx-auto max-w-6xl px-4 py-12">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            {category.icon} {category.name}
+          <h1 className="flex items-center gap-3 text-2xl font-bold text-gray-900">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+              <CategoryIcon slug={category.slug} className="h-5 w-5" />
+            </span>
+            {category.name}
           </h1>
           <p className="mt-1 text-gray-600">{category.description}</p>
         </div>
