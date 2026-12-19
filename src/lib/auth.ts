@@ -64,6 +64,27 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.role = (user as { role: string }).role;
       }
+
+      // A JWT session has no server-side session store to revoke from, so
+      // without this check a suspension only takes effect once this token
+      // expires (up to 30 days) or the user happens to log out — this
+      // re-check on every session read IS the revocation mechanism.
+      // Throwing here is deliberate: next-auth's own session route catches
+      // it, returns an empty session (getServerSession() sees null), and
+      // clears the cookie — the same place authorize() already blocks a
+      // suspended user's new sign-in, just reached on each existing
+      // session's next use instead of only at login. Also keeps role
+      // current, so an admin promoting/demoting someone takes effect on
+      // their next request rather than waiting for them to re-log in.
+      if (token.id) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { role: true, suspended: true },
+        });
+        if (!dbUser || dbUser.suspended) throw new Error('SESSION_INVALIDATED');
+        token.role = dbUser.role;
+      }
+
       return token;
     },
     async session({ session, token }) {
