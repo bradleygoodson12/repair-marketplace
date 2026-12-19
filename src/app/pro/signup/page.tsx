@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { ClipboardList, Users } from 'lucide-react';
 import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { HeroGlowBackground } from '@/components/hero-glow-background';
 import { ReferralCapture } from '@/components/referral-capture';
 import { QUOTE_PRICE_CENTS, SUBSCRIPTION_PRICE_CENTS } from '@/lib/pricing';
+import { getProSignupStats, proCountMessage, requestCountMessage } from '@/lib/pro-signup-stats';
 
 const steps = [
   { title: 'Get matched', body: 'See job requests that match your service categories and area.' },
@@ -12,9 +14,10 @@ const steps = [
   { title: 'Get paid directly', body: "Customers pay you directly — no commissions on the job itself." },
 ];
 
-export default function ProSignupLandingPage() {
+export default async function ProSignupLandingPage() {
   const quotePriceDollars = QUOTE_PRICE_CENTS / 100;
   const subscriptionPriceDollars = SUBSCRIPTION_PRICE_CENTS / 100;
+  const stats = await getProSignupStats();
 
   return (
     <div>
@@ -62,6 +65,22 @@ export default function ProSignupLandingPage() {
       </section>
 
       <section className="mx-auto max-w-5xl px-4 py-16">
+        <div className="mb-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-10">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+              <Users className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="text-sm font-medium text-gray-700">{proCountMessage(stats.verifiedProCount)}</p>
+          </div>
+          {stats.showRequestCount && (
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+                <ClipboardList className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <p className="text-sm font-medium text-gray-700">{requestCountMessage(stats.recentRequestCount)}</p>
+            </div>
+          )}
+        </div>
         <div className="grid gap-6 sm:grid-cols-3">
           {steps.map((s, i) => (
             <Card key={s.title}>
