@@ -180,7 +180,7 @@ export function ProProfileForm({
         </label>
         <Textarea id="pro-bio" required rows={3} value={bio} onChange={(e) => setBio(e.target.value)} className={inputClass} />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="pro-years-experience" className={labelClass}>
             Years experience
@@ -209,7 +209,7 @@ export function ProProfileForm({
           />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="pro-service-zip" className={labelClass}>
             Service zip code
@@ -384,7 +384,7 @@ export function ProProfileForm({
               className={inputClass}
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="pro-google-rating" className={labelClass}>
                 Rating (out of 5)

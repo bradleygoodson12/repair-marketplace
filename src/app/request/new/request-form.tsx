@@ -228,7 +228,7 @@ export function RequestForm({
         />
       </div>
       {isGuest && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="guest-name" className="mb-1 block text-sm font-medium text-gray-700">
               Your name
@@ -327,7 +327,7 @@ export function RequestForm({
               </label>
               <Input id="client-name" value={clientName} onChange={(e) => setClientName(e.target.value)} />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="client-email" className="mb-1 block text-sm font-medium text-gray-700">
                   Client email
@@ -379,7 +379,7 @@ export function RequestForm({
           }}
         />
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor="request-city" className="mb-1 block text-sm font-medium text-gray-700">
             City
