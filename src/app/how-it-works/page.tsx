@@ -69,6 +69,7 @@ export default function HowItWorksPage() {
             controls
             playsInline
             preload="metadata"
+            poster="/email-video-thumbnail-customer.jpg"
             className="mx-auto mt-10 w-full max-w-2xl rounded-xl border border-gray-800"
           >
             <source src="/customer-explainer.mp4" type="video/mp4" />

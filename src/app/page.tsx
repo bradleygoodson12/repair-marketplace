@@ -204,6 +204,7 @@ export default async function HomePage() {
             controls
             playsInline
             preload="metadata"
+            poster="/email-video-thumbnail-customer.jpg"
             className="w-full rounded-xl border border-gray-800"
           >
             <source src="/customer-explainer.mp4" type="video/mp4" />

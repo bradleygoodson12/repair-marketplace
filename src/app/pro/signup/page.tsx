@@ -53,6 +53,7 @@ export default function ProSignupLandingPage() {
             controls
             playsInline
             preload="metadata"
+            poster="/email-video-thumbnail-pro.jpg"
             className="mx-auto mt-10 w-full max-w-2xl rounded-xl border border-gray-800"
           >
             <source src="/pro-explainer.mp4" type="video/mp4" />
