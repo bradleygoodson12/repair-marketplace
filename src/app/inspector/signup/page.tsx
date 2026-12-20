@@ -25,6 +25,18 @@ export default function InspectorSignupLandingPage() {
               Sign up as an inspector
             </Button>
           </Link>
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            poster="/email-video-thumbnail-customer.jpg"
+            className="mx-auto mt-10 w-full max-w-2xl rounded-xl border border-gray-800"
+          >
+            <source src="/customer-explainer.mp4" type="video/mp4" />
+          </video>
+          <p className="mx-auto mt-3 max-w-md text-xs text-gray-400">
+            What your client sees after you share their referral link.
+          </p>
           <p className="mx-auto mt-4 max-w-md text-xs text-gray-400">
             By signing up, you agree to only share a client&apos;s information or inspection report through Repair
             Bee with that client&apos;s explicit consent. See our{' '}
