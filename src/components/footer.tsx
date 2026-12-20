@@ -9,6 +9,7 @@ const columns = [
       { href: '/request/new', label: 'Post a job' },
       { href: '/how-it-works', label: 'How it works' },
       { href: '/how-it-works#agents', label: 'For real estate agents' },
+      { href: '/how-it-works#inspectors', label: 'For inspectors' },
     ],
   },
   {

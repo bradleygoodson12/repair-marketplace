@@ -8,7 +8,7 @@ import { HeroGlowBackground } from '@/components/hero-glow-background';
 export const metadata: Metadata = {
   title: 'How It Works',
   description:
-    'How Repair Bee works for homeowners, real estate agents, and repair pros — post a job or an inspection report, get quotes from verified local pros, and book with confidence.',
+    'How Repair Bee works for homeowners, real estate agents, inspectors, and repair pros — post a job or an inspection report, get quotes from verified local pros, and book with confidence.',
 };
 
 const homeownerSteps = [
@@ -31,6 +31,12 @@ const agentSteps = [
   'We match each item to the right type of pro and request estimates for the whole list at once.',
   'CC your buyer or seller on every quote so they see pricing the moment it comes in — no forwarding needed.',
   'Your client books and pays the pro directly; ask about paying at closing if that fits the deal better.',
+];
+
+const inspectorSteps = [
+  'Get your own referral link and QR code — share it with clients after every inspection, free.',
+  'Clients scan it, upload their report, and get matched with vetted local pros automatically.',
+  'Already have contractors you trust? Add them from your dashboard and we\u2019ll invite them to join as pros.',
 ];
 
 function StepList({ steps }: { steps: string[] }) {
@@ -62,8 +68,8 @@ export default function HowItWorksPage() {
             How Repair Bee works
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-lg text-gray-300">
-            A straightforward path for homeowners and real estate agents to get repairs done, and for pros to grow
-            their business.
+            A straightforward path for homeowners, real estate agents, and inspectors to get repairs done, and for
+            pros to grow their business.
           </p>
           <video
             controls
@@ -78,7 +84,7 @@ export default function HowItWorksPage() {
       </section>
 
       <section className="mx-auto max-w-5xl px-4 py-16">
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardContent className="p-8">
               <h2 className="mb-6 font-display text-xl font-bold text-gray-900">For homeowners</h2>
@@ -115,6 +121,18 @@ export default function HowItWorksPage() {
                 className="mt-3 block text-center text-sm font-medium text-brand-700 hover:underline"
               >
                 Or post a single repair on behalf of a client
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card id="inspectors">
+            <CardContent className="p-8">
+              <h2 className="mb-6 font-display text-xl font-bold text-gray-900">For inspectors</h2>
+              <StepList steps={inspectorSteps} />
+              <Link href="/inspector/signup">
+                <Button variant="secondary" className="mt-8 w-full rounded-full">
+                  Sign up as an inspector
+                </Button>
               </Link>
             </CardContent>
           </Card>
