@@ -1,6 +1,6 @@
 import { LegalPage } from '@/components/legal-page';
 
-export const metadata = { title: 'Terms of Service | Repair Bee' };
+export const metadata = { title: 'Terms of Service | Repair Bee', alternates: { canonical: '/terms' } };
 
 const LEGAL_ENTITY_NAME = 'Repair Bee LLC';
 const GOVERNING_STATE = 'South Carolina';

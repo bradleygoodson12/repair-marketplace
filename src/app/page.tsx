@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
@@ -8,7 +9,79 @@ import { ZipSearchForm } from '@/components/zip-search-form';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
+export const metadata: Metadata = {
+  // A literal string, not a template-relative one: the root layout's title
+  // template doesn't apply to the homepage, since page.tsx shares the same
+  // "/" route segment as the layout.tsx that defines it (same reason
+  // terms/privacy hardcode their own " | Repair Bee" suffix).
+  title: 'Home Repair Pros in Charleston, SC | Repair Bee',
+  description:
+    'Get free quotes from verified, local repair pros in Charleston, SC and the Lowcountry — plumbing, electrical, HVAC, roofing, handyman, and more. No commissions, no obligation.',
+  alternates: { canonical: '/' },
+};
+
 const trustPoints = ['Verified pro profiles', 'Free, no-obligation quotes', 'Message pros directly'];
+
+// Real towns within the 40-mile launch-area radius of the Charleston center
+// zip (see lib/launch-area.ts) -- verified against the same zipcodes
+// library the launch-area gate itself uses, not a guessed list.
+const AREAS_SERVED = [
+  'Charleston',
+  'North Charleston',
+  'Mount Pleasant',
+  'West Ashley',
+  'James Island',
+  'Johns Island',
+  'Daniel Island',
+  'Folly Beach',
+  'Isle of Palms',
+  'Summerville',
+  'Goose Creek',
+  'Hanahan',
+  'Moncks Corner',
+  'Ravenel',
+  'Awendaw',
+  'Edisto Island',
+  "McClellanville",
+];
+
+const FAQ_ITEMS = [
+  {
+    question: 'How do I find a reliable repair pro near me in Charleston, SC?',
+    answer:
+      "Post your repair job or upload an inspection report, and Repair Bee matches it to verified local pros serving your zip code. You'll get free quotes directly from pros who already cover your area, so you can compare pricing and reviews before choosing who to hire.",
+  },
+  {
+    question: 'How much does it cost to get a quote?',
+    answer:
+      "It's free. Repair Bee never charges homeowners to post a job or receive quotes — pros are the ones who pay a small fee when they choose to send a quote. You only pay the pro directly for the work itself, after you accept a quote.",
+  },
+  {
+    question: 'Are the pros on Repair Bee licensed and insured?',
+    answer:
+      "Every pro is verified before they can quote on a job. Licensed and insured status is self-reported by each pro and not independently verified by Repair Bee, so it's still the homeowner's responsibility to confirm a pro's license and insurance before hiring.",
+  },
+  {
+    question: 'What areas does Repair Bee serve?',
+    answer:
+      'Repair Bee currently operates in Charleston, SC and nearby parts of the Lowcountry, including Mount Pleasant, Summerville, James Island, West Ashley, Johns Island, and surrounding towns.',
+  },
+  {
+    question: 'Do I need to create an account to get quotes?',
+    answer:
+      "No. You can post a repair job or upload an inspection report as a guest and get quotes without creating an account. You'll only need one later if you want to message pros directly or save your job history.",
+  },
+];
+
+const faqPageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
 
 // The homepage shows only these, in this order, with a link to the full
 // list at /categories -- the full category grid there is ~40 cards, too
@@ -76,6 +149,11 @@ export default async function HomePage() {
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPageJsonLd) }}
+      />
       <section className="relative overflow-hidden bg-gray-950">
         <div
           aria-hidden
@@ -99,8 +177,8 @@ export default async function HomePage() {
             </h1>
 
             <p className="max-w-xl text-lg leading-relaxed text-gray-300">
-              Get matched with verified pros near you — compare real quotes, message them directly, and book with
-              confidence.
+              Get matched with verified pros in Charleston, SC and the Lowcountry — compare real quotes, message
+              them directly, and book with confidence.
             </p>
 
             <div className="flex flex-col items-center gap-3.5 sm:flex-row">
@@ -243,6 +321,41 @@ export default async function HomePage() {
             </Link>
           </div>
           <CategoryGrid categories={popularCategories} />
+        </div>
+      </section>
+
+      <section className="border-t border-gray-200 px-4 py-16">
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="font-display text-3xl font-bold text-gray-900">Areas we serve</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-gray-600">
+            Repair Bee currently operates in Charleston, SC and nearby parts of the Lowcountry, including:
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {AREAS_SERVED.map((area) => (
+              <span
+                key={area}
+                className="rounded-full border border-gray-200 bg-gray-50 px-3.5 py-1.5 text-sm font-medium text-gray-700"
+              >
+                {area}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-gray-200 bg-gray-50 px-4 py-16">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="mb-8 text-center font-display text-3xl font-bold text-gray-900">
+            Frequently asked questions
+          </h2>
+          <div className="flex flex-col gap-6">
+            {FAQ_ITEMS.map((item) => (
+              <div key={item.question}>
+                <h3 className="mb-1.5 font-semibold text-gray-900">{item.question}</h3>
+                <p className="text-sm leading-relaxed text-gray-600">{item.answer}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

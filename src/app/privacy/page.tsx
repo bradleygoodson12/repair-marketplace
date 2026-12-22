@@ -1,6 +1,6 @@
 import { LegalPage } from '@/components/legal-page';
 
-export const metadata = { title: 'Privacy Policy | Repair Bee' };
+export const metadata = { title: 'Privacy Policy | Repair Bee', alternates: { canonical: '/privacy' } };
 
 const LEGAL_ENTITY_NAME = 'Repair Bee LLC';
 const CONTACT_EMAIL = 'privacy@repairbee.io';

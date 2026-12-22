@@ -6,8 +6,10 @@ import { isInLaunchArea } from '@/lib/launch-area';
 import { prisma } from '@/lib/prisma';
 
 export const metadata: Metadata = {
-  title: 'Browse Services',
-  description: 'Browse every repair category on Repair Bee and find verified local pros near you.',
+  title: 'Browse Repair Services in Charleston, SC',
+  description:
+    'Browse every repair category on Repair Bee and find verified local pros near you in Charleston, SC and the Lowcountry.',
+  alternates: { canonical: '/categories' },
 };
 
 export default async function CategoriesPage({

@@ -1,6 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+
+export const metadata: Metadata = {
+  title: 'Inspector Referral Program in Charleston, SC',
+  description:
+    'A free referral link for every home inspection you do in Charleston, SC and the Lowcountry, plus a place to recommend the contractors you already trust.',
+  alternates: { canonical: '/inspector/signup' },
+};
 
 const steps = [
   { title: 'Get your referral link', body: 'A QR code and link, yours alone — share it with clients after every inspection.' },

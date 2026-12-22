@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: 'How It Works',
   description:
     'How Repair Bee works for homeowners, real estate agents, inspectors, and repair pros — post a job or an inspection report, get quotes from verified local pros, and book with confidence.',
+  alternates: { canonical: '/how-it-works' },
 };
 
 const homeownerSteps = [

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ClipboardList, Users } from 'lucide-react';
 import { Suspense } from 'react';
@@ -7,6 +8,13 @@ import { HeroGlowBackground } from '@/components/hero-glow-background';
 import { ReferralCapture } from '@/components/referral-capture';
 import { QUOTE_PRICE_CENTS, SUBSCRIPTION_PRICE_CENTS } from '@/lib/pricing';
 import { getProSignupStats, proCountMessage, requestCountMessage } from '@/lib/pro-signup-stats';
+
+export const metadata: Metadata = {
+  title: 'Become a Repair Pro in Charleston, SC',
+  description:
+    'Get matched with homeowners who need your services in Charleston, SC and the Lowcountry. Send quotes, get paid directly — no commissions, ever.',
+  alternates: { canonical: '/pro/signup' },
+};
 
 const steps = [
   { title: 'Get matched', body: 'See job requests that match your service categories and area.' },

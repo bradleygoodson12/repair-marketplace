@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: pro.businessName,
     description: `${pro.businessName} — ${categoryNames || 'home repair pro'} on Repair Bee, serving within ${pro.serviceRadiusMiles} miles of ${pro.serviceZip}. ${pro.bio}`.slice(0, 300),
+    alternates: { canonical: `/pros/${id}` },
   };
 }
 
@@ -52,7 +53,14 @@ export default async function ProProfilePage({ params }: { params: Promise<{ id:
     description: pro.bio,
     image: pro.photoUrl ?? undefined,
     url: `${siteUrl()}/pros/${pro.id}`,
-    areaServed: pro.serviceZip,
+    address: {
+      '@type': 'PostalAddress',
+      postalCode: pro.serviceZip,
+      addressRegion: 'SC',
+      addressCountry: 'US',
+    },
+    areaServed: `${pro.serviceRadiusMiles} mile radius of ${pro.serviceZip}`,
+    ...(pro.hourlyRateCents && { priceRange: `${formatCents(pro.hourlyRateCents)}/hr` }),
     ...(pro.reviewCount > 0 && {
       aggregateRating: {
         '@type': 'AggregateRating',

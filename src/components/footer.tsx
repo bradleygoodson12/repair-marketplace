@@ -41,7 +41,8 @@ export function Footer() {
           <div>
             <Logo />
             <p className="mt-3 max-w-xs text-sm text-gray-400">
-              Home repairs, handled by trusted local pros. Get quotes, compare pros, and book with confidence.
+              Home repairs, handled by trusted local pros in Charleston, SC and the Lowcountry. Get quotes, compare
+              pros, and book with confidence.
             </p>
           </div>
           {columns.map((col) => (

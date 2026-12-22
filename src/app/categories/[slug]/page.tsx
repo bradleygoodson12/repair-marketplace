@@ -6,6 +6,7 @@ import { CategoryIcon } from '@/components/category-icon';
 import { ProCard } from '@/components/pro-card';
 import { Button } from '@/components/ui/button';
 import { prisma } from '@/lib/prisma';
+import { siteUrl } from '@/lib/site';
 import { isValidZip, zipDistanceMiles } from '@/lib/zip';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -13,8 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const category = await prisma.category.findUnique({ where: { slug } });
   if (!category) return {};
   return {
-    title: category.name,
-    description: `Find verified local ${category.name.toLowerCase()} pros on Repair Bee. ${category.description}`,
+    title: `${category.name} in Charleston, SC`,
+    description: (
+      `Find verified ${category.name.toLowerCase()} pros near you in Charleston, SC and the Lowcountry — ` +
+      `${category.description}. Get free quotes, no obligation, no commissions.`
+    ).slice(0, 160),
+    alternates: { canonical: `/categories/${slug}` },
   };
 }
 
@@ -92,8 +97,37 @@ export default async function CategoryDetailPage({
     return `?${qs.toString()}`;
   }
 
+  const base = siteUrl();
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        serviceType: category.name,
+        name: `${category.name} in Charleston, SC`,
+        description: category.description,
+        areaServed: { '@type': 'City', name: 'Charleston, SC' },
+        provider: { '@type': 'Organization', name: 'Repair Bee', url: base },
+        url: `${base}/categories/${category.slug}`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: base },
+          { '@type': 'ListItem', position: 2, name: 'Categories', item: `${base}/categories` },
+          { '@type': 'ListItem', position: 3, name: category.name, item: `${base}/categories/${category.slug}` },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="flex items-center gap-3 text-2xl font-bold text-gray-900">
