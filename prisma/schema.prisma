@@ -770,6 +770,13 @@ model PreferredContractor {
   joinedProProfileId String?
   invitedAt          DateTime                  @default(now())
   joinedAt           DateTime?
+  // Set when the admin-triggered "nudge invited contractors" batch (see
+  // api/admin/nudge-invited-contractors) has emailed this contractor a
+  // reminder to join -- once set, a later run skips this row, so re-running
+  // the batch only reaches rows that are newly eligible (status flipped
+  // back to INVITED would be unusual, but null here simply means "never
+  // reminded yet").
+  inviteeNudgeSentAt DateTime?
 
   submittedByUser      User?             @relation(fields: [submittedByUserId], references: [id], onDelete: Cascade)
   submittedByInspector InspectorPartner? @relation(fields: [submittedByInspectorId], references: [id], onDelete: Cascade)

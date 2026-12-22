@@ -1157,6 +1157,30 @@ export async function sendPreferredContractorInviteEmail(params: {
   );
 }
 
+// Follow-up for a contractor a real estate agent recommended who hasn't
+// signed up yet -- distinct from sendPreferredContractorInviteEmail (the
+// one-time email sent at recommendation time), this is an admin-triggered
+// reminder for contractors still sitting on an open invite.
+export async function sendPreferredContractorReminderEmail(params: {
+  to: string;
+  contractorName: string;
+  recommenderName: string;
+}) {
+  const url = `${origin()}/pro/signup`;
+  await sendEmail(
+    params.to,
+    `Still interested in joining Repair Bee, ${params.contractorName}?`,
+    layout(
+      'A quick reminder',
+      `<p style="margin:0 0 8px;">Hi ${params.contractorName},</p>
+       <p style="margin:0 0 8px;"><strong>${params.recommenderName}</strong> — a real estate agent on Repair Bee — recommended you a little while back, but it looks like you haven't joined yet.</p>
+       <p style="margin:0;">It's free to browse leads near you, and you only pay a small fee when you choose to send a quote. No commissions, ever. Setup takes a few minutes.</p>`,
+      url,
+      'Sign up as a pro',
+    ),
+  );
+}
+
 export async function sendBookingCancelledEmail(params: {
   to: string;
   requestTitle: string;

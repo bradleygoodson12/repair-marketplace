@@ -2,9 +2,11 @@ import Link from 'next/link';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { prisma } from '@/lib/prisma';
+import { INVITED_BY_AGENT_NUDGE_WHERE } from '@/lib/preferred-contractor-nudge';
 import { formatDate } from '@/lib/utils';
 
 import { NudgeButton } from './nudge-button';
+import { NudgeInvitedButton } from './nudge-invited-button';
 
 const SUBMITTER_FILTERS = [
   { value: undefined, label: 'All' },
@@ -34,7 +36,7 @@ export default async function AdminPreferredContractorsPage({
           ? { submittedByInspectorId: { not: null } }
           : undefined;
 
-  const [contractors, eligibleCount] = await Promise.all([
+  const [contractors, eligibleCount, eligibleInvitedContractorCount] = await Promise.all([
     prisma.preferredContractor.findMany({
       where,
       include: {
@@ -55,6 +57,7 @@ export default async function AdminPreferredContractorsPage({
         preferredContractors: { none: {} },
       },
     }),
+    prisma.preferredContractor.count({ where: INVITED_BY_AGENT_NUDGE_WHERE }),
   ]);
 
   const customerSubmitterIds = [
@@ -80,7 +83,10 @@ export default async function AdminPreferredContractorsPage({
         <h2 className="text-lg font-bold text-gray-900">
           Recommended contractors ({joinedCount} joined, {contractors.length} total)
         </h2>
-        <NudgeButton eligibleCount={eligibleCount} />
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <NudgeButton eligibleCount={eligibleCount} />
+          <NudgeInvitedButton eligibleCount={eligibleInvitedContractorCount} />
+        </div>
       </div>
       <div className="mb-3 flex gap-1 text-sm">
         {SUBMITTER_FILTERS.map((f) => (
@@ -115,7 +121,7 @@ export default async function AdminPreferredContractorsPage({
                       {c.contractorName}{' '}
                       {c.status !== 'JOINED' ? (
                         <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
-                          Invited
+                          {c.inviteeNudgeSentAt ? `Invited · Reminded ${formatDate(c.inviteeNudgeSentAt)}` : 'Invited'}
                         </span>
                       ) : c.joinedProProfile?.verified ? (
                         <Link
