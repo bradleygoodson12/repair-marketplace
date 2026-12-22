@@ -907,63 +907,6 @@ export async function sendWaitlistSpotOfferedEmail(params: {
   );
 }
 
-export async function sendProNotBiddingAlertEmail(params: { to: string; businessName: string; reason: string }) {
-  const url = `${origin()}/admin/pros`;
-  await sendEmail(
-    params.to,
-    `Pro not bidding: ${params.businessName}`,
-    layout(
-      'A verified pro has gone quiet',
-      `<p style="margin:0 0 8px;"><strong>${params.businessName}</strong> ${params.reason}</p>
-       <p style="margin:0;">Worth a check-in — they may be overwhelmed, have availability issues, or need a nudge.</p>`,
-      url,
-      'Review pros',
-    ),
-  );
-}
-
-export async function sendProLowRatingAlertEmail(params: {
-  to: string;
-  businessName: string;
-  badReviewCount: number;
-  reviewCount: number;
-}) {
-  const url = `${origin()}/admin/pros`;
-  const percent = Math.round((params.badReviewCount / params.reviewCount) * 100);
-  await sendEmail(
-    params.to,
-    `Quality concern: ${params.businessName}`,
-    layout(
-      'A verified pro is getting a lot of bad reviews',
-      `<p style="margin:0 0 8px;"><strong>${params.businessName}</strong> has ${params.badReviewCount} of ${params.reviewCount} reviews (${percent}%) at 2 stars or below.</p>
-       <p style="margin:0;">Worth a look at what's going wrong before more customers have a bad experience.</p>`,
-      url,
-      'Review pros',
-    ),
-  );
-}
-
-export async function sendProHighDeclineRateAlertEmail(params: {
-  to: string;
-  businessName: string;
-  declinedCount: number;
-  sampleSize: number;
-}) {
-  const url = `${origin()}/admin/pros`;
-  const percent = Math.round((params.declinedCount / params.sampleSize) * 100);
-  await sendEmail(
-    params.to,
-    `Quality concern: ${params.businessName}`,
-    layout(
-      'A verified pro is turning down most of their leads',
-      `<p style="margin:0 0 8px;"><strong>${params.businessName}</strong> has declined ${params.declinedCount} of their last ${params.sampleSize} matching leads (${percent}%) instead of quoting.</p>
-       <p style="margin:0;">Worth checking whether they're overcommitted, no longer taking this kind of work, or holding a spot another pro could use.</p>`,
-      url,
-      'Review pros',
-    ),
-  );
-}
-
 export async function sendAdminErrorAlertEmail(params: { to: string; source: string; message: string }) {
   const url = `${origin()}/admin/errors`;
   await sendEmail(
