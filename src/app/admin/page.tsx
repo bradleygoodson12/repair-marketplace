@@ -1,3 +1,23 @@
+import {
+  BadgeCheck,
+  Banknote,
+  CheckCircle2,
+  CircleDot,
+  ClipboardCheck,
+  CreditCard,
+  DollarSign,
+  FileText,
+  Flag,
+  Hourglass,
+  LifeBuoy,
+  Receipt,
+  TrendingUp,
+  UserCheck,
+  UserPlus,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -5,18 +25,76 @@ import { NotificationsList } from '@/app/notifications/notifications-list';
 import { Card, CardContent } from '@/components/ui/card';
 import { getAdminSession } from '@/lib/admin';
 import { SUBSCRIPTION_PRICE_CENTS } from '@/lib/pricing';
-import { formatDate, formatCents } from '@/lib/utils';
+import { cn, formatDate, formatCents } from '@/lib/utils';
 import { prisma } from '@/lib/prisma';
 
 const THIRTY_DAYS_AGO_MS = 30 * 24 * 60 * 60 * 1000;
 const SEVEN_DAYS_AGO_MS = 7 * 24 * 60 * 60 * 1000;
 
-function StatCard({ label, value }: { label: string; value: string }) {
+type Tone = 'ok' | 'warn' | 'bad';
+
+const TONE_CLASSES: Record<Tone, { border: string; chipBg: string; chipText: string }> = {
+  ok: { border: 'border-l-green-500', chipBg: 'bg-green-50', chipText: 'text-green-600' },
+  warn: { border: 'border-l-amber-500', chipBg: 'bg-amber-50', chipText: 'text-amber-600' },
+  bad: { border: 'border-l-red-500', chipBg: 'bg-red-50', chipText: 'text-red-600' },
+};
+
+function AttentionTile({
+  icon: Icon,
+  label,
+  value,
+  tone,
+  href,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+  tone: Tone;
+  href: string;
+}) {
+  const t = TONE_CLASSES[tone];
+  return (
+    <Link href={href} className="block">
+      <Card className={cn('border-l-4 transition-shadow hover:shadow-md', t.border)}>
+        <CardContent className="flex items-center justify-between gap-3 p-4">
+          <div className="min-w-0">
+            <p className="text-2xl font-bold text-gray-900">{value.toLocaleString()}</p>
+            <p className="mt-0.5 truncate text-xs text-gray-500">{label}</p>
+          </div>
+          <span
+            className={cn('flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg', t.chipBg, t.chipText)}
+          >
+            <Icon className="h-4 w-4" />
+          </span>
+        </CardContent>
+      </Card>
+    </Link>
+  );
+}
+
+function KpiTile({
+  icon: Icon,
+  label,
+  value,
+  chipBg,
+  chipText,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  chipBg: string;
+  chipText: string;
+}) {
   return (
     <Card>
-      <CardContent>
-        <p className="text-sm text-gray-500">{label}</p>
-        <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
+      <CardContent className="flex items-center gap-3 p-4">
+        <span className={cn('flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg', chipBg, chipText)}>
+          <Icon className="h-4 w-4" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-lg font-bold leading-tight text-gray-900">{value}</p>
+          <p className="truncate text-xs text-gray-500">{label}</p>
+        </div>
       </CardContent>
     </Card>
   );
@@ -95,10 +173,6 @@ export default async function AdminOverviewPage() {
   return (
     <div>
       <h2 className="mb-4 text-lg font-bold text-gray-900">Platform overview</h2>
-      <p className="mb-4 text-sm text-gray-500">
-        Pros pay Repair Bee either a monthly subscription or a flat fee per quote they send. Customers pay pros
-        directly outside the app, so booking totals aren't platform revenue.
-      </p>
 
       <div className="mb-8">
         <div className="mb-3 flex items-center justify-between">
@@ -112,34 +186,164 @@ export default async function AdminOverviewPage() {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <StatCard label="Customers" value={customerCount.toLocaleString()} />
-        <StatCard label="Active customers (30d)" value={activeCustomerCount30d.toLocaleString()} />
-        <StatCard label="Pros" value={proCount.toLocaleString()} />
-        <StatCard label="Active pros" value={activeProCount.toLocaleString()} />
-        <StatCard label="New pro applications (7d)" value={newProApplications7d.toLocaleString()} />
-        <StatCard label="Pending verification" value={pendingVerificationCount.toLocaleString()} />
-        <StatCard label="Waitlist (waiting)" value={waitlistWaitingCount.toLocaleString()} />
-        <StatCard label="Total job requests" value={requestCount.toLocaleString()} />
-        <StatCard label="Open requests" value={openRequestCount.toLocaleString()} />
-        <StatCard label="Bookings" value={bookingCount.toLocaleString()} />
-        <StatCard label="Open reports" value={openReportCount.toLocaleString()} />
-        <StatCard label="Open support messages" value={openSupportCount.toLocaleString()} />
-        <StatCard label="Active subscriptions" value={activeSubscriptions.toLocaleString()} />
-        <StatCard
-          label="Subscription revenue (est/mo)"
-          value={formatCents(activeSubscriptions * SUBSCRIPTION_PRICE_CENTS)}
-        />
-        <StatCard label="Pay-per-quote pros" value={payPerQuoteProCount.toLocaleString()} />
-        <StatCard
-          label="Quote fee revenue (30d)"
-          value={formatCents(quoteFeeRevenue30d._sum.quoteFeeRequiredCents ?? 0)}
-        />
-        <StatCard
-          label="Quote fee revenue (lifetime)"
-          value={formatCents(quoteFeeRevenueLifetime._sum.quoteFeeRequiredCents ?? 0)}
-        />
-        <StatCard label="New signups (7d)" value={newSignupsThisWeek.toLocaleString()} />
+      <div className="mb-8">
+        <div className="mb-3 text-sm font-semibold text-gray-900">Needs attention</div>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <AttentionTile
+            icon={ClipboardCheck}
+            label="Pending pro verification"
+            value={pendingVerificationCount}
+            tone={pendingVerificationCount > 0 ? 'warn' : 'ok'}
+            href="/admin/pros"
+          />
+          <AttentionTile
+            icon={Flag}
+            label="Open user reports"
+            value={openReportCount}
+            tone={openReportCount > 0 ? 'bad' : 'ok'}
+            href="/admin/reports"
+          />
+          <AttentionTile
+            icon={LifeBuoy}
+            label="Open support messages"
+            value={openSupportCount}
+            tone={openSupportCount > 0 ? 'warn' : 'ok'}
+            href="/admin/support"
+          />
+          <AttentionTile
+            icon={Hourglass}
+            label="Waitlist (waiting)"
+            value={waitlistWaitingCount}
+            tone={waitlistWaitingCount > 0 ? 'warn' : 'ok'}
+            href="/admin/categories"
+          />
+        </div>
+      </div>
+
+      <div className="mb-8">
+        <div className="mb-3 text-sm font-semibold text-gray-900">People</div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <KpiTile
+            icon={Users}
+            label="Customers"
+            value={customerCount.toLocaleString()}
+            chipBg="bg-blue-50"
+            chipText="text-blue-600"
+          />
+          <KpiTile
+            icon={UserCheck}
+            label="Active customers (30d)"
+            value={activeCustomerCount30d.toLocaleString()}
+            chipBg="bg-blue-50"
+            chipText="text-blue-600"
+          />
+          <KpiTile
+            icon={UserPlus}
+            label="New signups (7d)"
+            value={newSignupsThisWeek.toLocaleString()}
+            chipBg="bg-blue-50"
+            chipText="text-blue-600"
+          />
+        </div>
+      </div>
+
+      <div className="mb-8">
+        <div className="mb-3 text-sm font-semibold text-gray-900">Pro network</div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <KpiTile
+            icon={Wrench}
+            label="Pros"
+            value={proCount.toLocaleString()}
+            chipBg="bg-green-50"
+            chipText="text-green-600"
+          />
+          <KpiTile
+            icon={BadgeCheck}
+            label="Active pros"
+            value={activeProCount.toLocaleString()}
+            chipBg="bg-green-50"
+            chipText="text-green-600"
+          />
+          <KpiTile
+            icon={TrendingUp}
+            label="New applications (7d)"
+            value={newProApplications7d.toLocaleString()}
+            chipBg="bg-green-50"
+            chipText="text-green-600"
+          />
+          <KpiTile
+            icon={Receipt}
+            label="Pay-per-quote pros"
+            value={payPerQuoteProCount.toLocaleString()}
+            chipBg="bg-green-50"
+            chipText="text-green-600"
+          />
+        </div>
+      </div>
+
+      <div className="mb-8">
+        <div className="mb-3 text-sm font-semibold text-gray-900">Marketplace activity</div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <KpiTile
+            icon={FileText}
+            label="Total job requests"
+            value={requestCount.toLocaleString()}
+            chipBg="bg-purple-50"
+            chipText="text-purple-600"
+          />
+          <KpiTile
+            icon={CircleDot}
+            label="Open requests"
+            value={openRequestCount.toLocaleString()}
+            chipBg="bg-purple-50"
+            chipText="text-purple-600"
+          />
+          <KpiTile
+            icon={CheckCircle2}
+            label="Bookings"
+            value={bookingCount.toLocaleString()}
+            chipBg="bg-purple-50"
+            chipText="text-purple-600"
+          />
+        </div>
+      </div>
+
+      <div className="mb-8">
+        <div className="mb-3 text-sm font-semibold text-gray-900">Revenue</div>
+        <p className="mb-3 text-xs text-gray-500">
+          Pros pay Repair Bee either a monthly subscription or a flat fee per quote they send. Customers pay pros
+          directly outside the app, so booking totals aren&apos;t platform revenue.
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+          <KpiTile
+            icon={CreditCard}
+            label="Active subscriptions"
+            value={activeSubscriptions.toLocaleString()}
+            chipBg="bg-amber-50"
+            chipText="text-amber-600"
+          />
+          <KpiTile
+            icon={Banknote}
+            label="Subscription revenue (est/mo)"
+            value={formatCents(activeSubscriptions * SUBSCRIPTION_PRICE_CENTS)}
+            chipBg="bg-amber-50"
+            chipText="text-amber-600"
+          />
+          <KpiTile
+            icon={DollarSign}
+            label="Quote fee revenue (30d)"
+            value={formatCents(quoteFeeRevenue30d._sum.quoteFeeRequiredCents ?? 0)}
+            chipBg="bg-amber-50"
+            chipText="text-amber-600"
+          />
+          <KpiTile
+            icon={DollarSign}
+            label="Quote fee revenue (lifetime)"
+            value={formatCents(quoteFeeRevenueLifetime._sum.quoteFeeRequiredCents ?? 0)}
+            chipBg="bg-amber-50"
+            chipText="text-amber-600"
+          />
+        </div>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">

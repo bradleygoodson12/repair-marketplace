@@ -168,7 +168,7 @@ export function AdminSidebar({ name }: { name: string }) {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="flex items-center justify-between border-b border-gray-900 bg-gray-950 px-4 py-3 md:hidden">
+      <header className="flex items-center justify-between border-b border-gray-900 bg-gray-950 px-4 py-3 md:hidden">
         <Logo size={22} />
         <button
           type="button"
@@ -179,7 +179,7 @@ export function AdminSidebar({ name }: { name: string }) {
         >
           <Menu className="h-5 w-5" />
         </button>
-      </div>
+      </header>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
