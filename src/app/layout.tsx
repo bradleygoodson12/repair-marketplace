@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
-import { Footer } from '@/components/footer';
-import { Navbar } from '@/components/navbar';
 import { Providers } from '@/components/providers';
+import { SiteChrome } from '@/components/site-chrome';
 import { siteUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
@@ -57,9 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationAndWebsiteJsonLd) }}
         />
         <Providers>
-          <Navbar />
-          <main className="min-h-screen">{children}</main>
-          <Footer />
+          <SiteChrome>{children}</SiteChrome>
         </Providers>
       </body>
     </html>
