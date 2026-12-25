@@ -1,10 +1,9 @@
 import Link from 'next/link';
 
-import { Card, CardContent } from '@/components/ui/card';
 import { prisma } from '@/lib/prisma';
 import { INVITED_BY_AGENT_NUDGE_WHERE } from '@/lib/preferred-contractor-nudge';
-import { formatDate } from '@/lib/utils';
 
+import { ContractorsTable } from './contractors-table';
 import { NudgeButton } from './nudge-button';
 import { NudgeInvitedButton } from './nudge-invited-button';
 
@@ -104,8 +103,8 @@ export default async function AdminPreferredContractorsPage({
       {contractors.length === 0 ? (
         <p className="text-gray-500">No contractors have been recommended yet.</p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {contractors.map((c) => {
+        <ContractorsTable
+          contractors={contractors.map((c) => {
             const submitter = c.submittedByInspector?.companyName
               ? `${c.submittedByInspector.companyName} (inspector)`
               : c.submittedByUser
@@ -113,59 +112,21 @@ export default async function AdminPreferredContractorsPage({
                     c.submittedByUserId && agentUserIds.has(c.submittedByUserId) ? 'agent' : 'homeowner'
                   })`
                 : 'Unknown';
-            return (
-              <Card key={c.id} className={c.status === 'JOINED' ? 'bg-gray-50' : ''}>
-                <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">
-                      {c.contractorName}{' '}
-                      {c.status !== 'JOINED' ? (
-                        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
-                          {c.inviteeNudgeSentAt ? `Invited · Reminded ${formatDate(c.inviteeNudgeSentAt)}` : 'Invited'}
-                        </span>
-                      ) : c.joinedProProfile?.verified ? (
-                        <Link
-                          href={`/pros/${c.joinedProProfile.id}`}
-                          className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800 hover:underline"
-                        >
-                          Joined · Verified
-                        </Link>
-                      ) : c.joinedProProfile ? (
-                        <Link
-                          href="/admin/pros"
-                          className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 hover:underline"
-                        >
-                          Joined · Needs verification
-                        </Link>
-                      ) : (
-                        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
-                          Joined
-                        </span>
-                      )}
-                      {c.category && <span className="ml-1 text-xs text-gray-500">— {c.category.name}</span>}
-                    </p>
-                    <p className="mt-1 text-sm text-gray-700">
-                      <a href={`mailto:${c.contractorEmail}`} className="hover:text-brand-700 hover:underline">
-                        {c.contractorEmail}
-                      </a>
-                      {c.contractorPhone && (
-                        <>
-                          {' · '}
-                          <a href={`tel:${c.contractorPhone}`} className="hover:text-brand-700 hover:underline">
-                            {c.contractorPhone}
-                          </a>
-                        </>
-                      )}
-                    </p>
-                    <p className="mt-1 text-xs text-gray-500">
-                      Recommended by {submitter} · {formatDate(c.invitedAt)}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            );
+            return {
+              id: c.id,
+              contractorName: c.contractorName,
+              contractorEmail: c.contractorEmail,
+              contractorPhone: c.contractorPhone,
+              status: c.status,
+              inviteeNudgeSentAt: c.inviteeNudgeSentAt ? c.inviteeNudgeSentAt.toISOString() : null,
+              joinedProProfileId: c.joinedProProfile?.id ?? null,
+              joinedProProfileVerified: c.joinedProProfile?.verified ?? false,
+              categoryName: c.category?.name ?? null,
+              submitter,
+              invitedAt: c.invitedAt.toISOString(),
+            };
           })}
-        </div>
+        />
       )}
     </div>
   );

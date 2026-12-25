@@ -1,11 +1,11 @@
 import type { RequestStatus } from '@prisma/client';
-import Link from 'next/link';
 import QRCode from 'qrcode';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { prisma } from '@/lib/prisma';
 
 import { CreateInspectorForm } from './create-inspector-form';
+import { InspectorsTable } from './inspectors-table';
 
 const CONVERTED_STATUSES: RequestStatus[] = ['BOOKED', 'IN_PROGRESS', 'COMPLETED'];
 
@@ -56,64 +56,24 @@ export default async function AdminInspectorsPage() {
           </p>
         </CardContent>
       </Card>
-      <div className="flex flex-col gap-2">
-        {inspectors.map((inspector) => {
+      <InspectorsTable
+        inspectors={inspectors.map((inspector) => {
           const s = statsById.get(inspector.id);
-          return (
-            <Card key={inspector.id}>
-              <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={qrByInspectorId.get(inspector.id)}
-                    alt={`QR code for ${inspector.companyName}`}
-                    className="h-20 w-20 flex-shrink-0 rounded border border-gray-200"
-                  />
-                  <div>
-                    <div className="mb-1 flex items-center gap-2">
-                      <p className="font-semibold text-gray-900">{inspector.companyName}</p>
-                      {!inspector.active && (
-                        <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">
-                          Inactive
-                        </span>
-                      )}
-                      <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800">
-                        {inspector.user ? 'Self-serve' : 'Admin-created'}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-500">
-                      {inspector.contactName && <>{inspector.contactName} · </>}
-                      {inspector.contactEmail && (
-                        <a href={`mailto:${inspector.contactEmail}`} className="hover:text-brand-700 hover:underline">
-                          {inspector.contactEmail}
-                        </a>
-                      )}
-                      {inspector.contactPhone && <> · {inspector.contactPhone}</>}
-                    </p>
-                    <Link
-                      href={`/inspectors/${inspector.slug}`}
-                      className="mt-1 inline-block font-mono text-xs text-brand-700 hover:underline"
-                    >
-                      /inspectors/{inspector.slug}
-                    </Link>
-                    <a
-                      href={qrByInspectorId.get(inspector.id)}
-                      download={`repair-bee-qr-${inspector.slug}.png`}
-                      className="mt-1 block text-xs font-medium text-brand-700 hover:underline"
-                    >
-                      Download QR code
-                    </a>
-                  </div>
-                </div>
-                <p className="flex-shrink-0 text-sm text-gray-600">
-                  {s?.referred ?? 0} referred · {s?.converted ?? 0} booked
-                </p>
-              </CardContent>
-            </Card>
-          );
+          return {
+            id: inspector.id,
+            slug: inspector.slug,
+            companyName: inspector.companyName,
+            active: inspector.active,
+            isSelfServe: !!inspector.user,
+            contactName: inspector.contactName,
+            contactEmail: inspector.contactEmail,
+            contactPhone: inspector.contactPhone,
+            referred: s?.referred ?? 0,
+            converted: s?.converted ?? 0,
+            qrDataUrl: qrByInspectorId.get(inspector.id) ?? '',
+          };
         })}
-        {inspectors.length === 0 && <p className="text-sm text-gray-500">No inspector partners yet.</p>}
-      </div>
+      />
     </div>
   );
 }

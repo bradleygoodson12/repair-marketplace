@@ -1,12 +1,8 @@
 import Link from 'next/link';
 
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import { formatDate } from '@/lib/utils';
 import { prisma } from '@/lib/prisma';
 
-import { CancelButton } from './cancel-button';
-import { InviteProForm } from './invite-pro-form';
+import { RequestsTable } from './requests-table';
 
 const INACTIVE_STATUSES = ['CANCELLED', 'EXPIRED'] as const;
 
@@ -59,44 +55,27 @@ export default async function AdminRequestsPage({
             : `Show cancelled/expired (${inactiveCount.toLocaleString()})`}
         </Link>
       </div>
-      <div className="flex flex-col gap-2">
-        {requests.length === 0 && (
-          <p className="text-sm text-gray-500">
-            {showInactive ? 'No listings at all yet.' : 'No active listings right now.'}
-          </p>
-        )}
-        {requests.map((r) => (
-          <Card key={r.id}>
-            <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="mb-1 flex items-center gap-2">
-                  <Link href={`/requests/${r.id}`} className="font-semibold text-gray-900 hover:underline">
-                    {r.title}
-                  </Link>
-                  <Badge status={r.status} />
-                </div>
-                <p className="text-sm text-gray-500">
-                  {r.category.icon} {r.category.name} · {r.customer.name} ({r.customer.email}) ·{' '}
-                  {formatDate(r.createdAt)}
-                </p>
-              </div>
-              <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
-                {(r.status === 'OPEN' || r.status === 'QUOTED') && (
-                  <InviteProForm
-                    requestId={r.id}
-                    pros={(prosByCategory.get(r.categoryId) ?? []).filter(
-                      (p) => !r.quotes.some((q) => q.proProfileId === p.id),
-                    )}
-                  />
-                )}
-                {!INACTIVE_STATUSES.includes(r.status as (typeof INACTIVE_STATUSES)[number]) && (
-                  <CancelButton requestId={r.id} />
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {requests.length === 0 ? (
+        <p className="text-sm text-gray-500">
+          {showInactive ? 'No listings at all yet.' : 'No active listings right now.'}
+        </p>
+      ) : (
+        <RequestsTable
+          requests={requests.map((r) => ({
+            id: r.id,
+            title: r.title,
+            status: r.status,
+            categoryIcon: r.category.icon,
+            categoryName: r.category.name,
+            customerName: r.customer.name,
+            customerEmail: r.customer.email,
+            createdAt: r.createdAt.toISOString(),
+            invitablePros: (prosByCategory.get(r.categoryId) ?? []).filter(
+              (p) => !r.quotes.some((q) => q.proProfileId === p.id),
+            ),
+          }))}
+        />
+      )}
     </div>
   );
 }

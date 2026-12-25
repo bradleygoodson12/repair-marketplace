@@ -1,8 +1,6 @@
-import { Card, CardContent } from '@/components/ui/card';
 import { prisma } from '@/lib/prisma';
-import { formatDate } from '@/lib/utils';
 
-import { MarketRequestActions } from './market-request-actions';
+import { MarketRequestsTable } from './market-requests-table';
 
 export default async function AdminMarketRequestsPage() {
   const requests = await prisma.marketRequest.findMany({
@@ -24,32 +22,18 @@ export default async function AdminMarketRequestsPage() {
       {requests.length === 0 ? (
         <p className="text-gray-500">No market requests yet.</p>
       ) : (
-        <div className="flex flex-col gap-2">
-          {requests.map((r) => (
-            <Card key={r.id} className={r.resolved ? 'bg-gray-50' : ''}>
-              <CardContent className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-900">
-                    {r.name}{' '}
-                    <a
-                      href={`mailto:${r.email}`}
-                      className="font-normal text-gray-500 hover:text-brand-700 hover:underline"
-                    >
-                      ({r.email})
-                    </a>
-                    {r.phone && <span className="ml-1 text-xs text-gray-500">· {r.phone}</span>}
-                  </p>
-                  <p className="mt-1 text-sm text-gray-700">
-                    Zip {r.zip}
-                    {r.cityLabel ? ` · ${r.cityLabel}` : ''}
-                  </p>
-                  <p className="mt-1 text-xs text-gray-500">{formatDate(r.createdAt)}</p>
-                </div>
-                <MarketRequestActions requestId={r.id} resolved={r.resolved} />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <MarketRequestsTable
+          requests={requests.map((r) => ({
+            id: r.id,
+            name: r.name,
+            email: r.email,
+            phone: r.phone,
+            zip: r.zip,
+            cityLabel: r.cityLabel,
+            resolved: r.resolved,
+            createdAt: r.createdAt.toISOString(),
+          }))}
+        />
       )}
     </div>
   );
