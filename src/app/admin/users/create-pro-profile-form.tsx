@@ -15,13 +15,14 @@ export function CreateProProfileForm({
   userId,
   defaultBusinessName,
   categories,
+  onClose,
 }: {
   userId: string;
   defaultBusinessName: string;
   categories: CategoryOption[];
+  onClose: () => void;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [businessName, setBusinessName] = useState(defaultBusinessName);
   const [serviceZip, setServiceZip] = useState('');
   const [serviceRadiusMiles, setServiceRadiusMiles] = useState('15');
@@ -56,14 +57,7 @@ export function CreateProProfileForm({
       return;
     }
     router.refresh();
-  }
-
-  if (!open) {
-    return (
-      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        Set up pro profile
-      </Button>
-    );
+    onClose();
   }
 
   return (
@@ -134,11 +128,7 @@ export function CreateProProfileForm({
         <Button type="submit" size="sm" disabled={loading || categoryIds.length === 0 || !serviceZip.trim()}>
           {loading ? 'Creating…' : 'Create profile'}
         </Button>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="text-xs text-gray-500 hover:text-gray-600"
-        >
+        <button type="button" onClick={onClose} className="text-xs text-gray-500 hover:text-gray-600">
           Cancel
         </button>
       </div>

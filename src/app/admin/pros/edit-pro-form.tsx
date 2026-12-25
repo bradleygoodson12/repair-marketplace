@@ -28,13 +28,14 @@ export function EditProForm({
   proId,
   initialValues,
   categories,
+  onClose,
 }: {
   proId: string;
   initialValues: ProfileValues;
   categories: CategoryOption[];
+  onClose: () => void;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [businessName, setBusinessName] = useState(initialValues.businessName);
   const [bio, setBio] = useState(initialValues.bio);
   const [yearsExperience, setYearsExperience] = useState(initialValues.yearsExperience.toString());
@@ -91,14 +92,6 @@ export function EditProForm({
       );
     }
     router.refresh();
-  }
-
-  if (!open) {
-    return (
-      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        Edit
-      </Button>
-    );
   }
 
   return (
@@ -215,7 +208,7 @@ export function EditProForm({
         <Button type="submit" size="sm" disabled={loading}>
           {loading ? 'Saving…' : 'Save changes'}
         </Button>
-        <button type="button" onClick={() => setOpen(false)} className="text-xs text-gray-500 hover:text-gray-600">
+        <button type="button" onClick={onClose} className="text-xs text-gray-500 hover:text-gray-600">
           Cancel
         </button>
       </div>
