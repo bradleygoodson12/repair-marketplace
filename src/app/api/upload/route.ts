@@ -1,4 +1,5 @@
-import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
+import { issueSignedToken } from '@vercel/blob';
+import { handleUploadPresigned, type HandleUploadPresignedBody } from '@vercel/blob/client';
 import { getServerSession } from 'next-auth';
 import { NextResponse } from 'next/server';
 
@@ -20,14 +21,23 @@ const PDF_PATH_PREFIX = 'repair-docs/';
 // short-lived, scoped upload token. That's what lets a file be larger than
 // the ~4.5MB a Vercel Function's own request body can hold — the bytes never
 // pass through a function.
+//
+// Uses the presigned-URL flow (handleUploadPresigned/issueSignedToken), not
+// handleUpload/onBeforeGenerateToken: this project's Blob store is connected
+// via OIDC in production, and handleUpload's client-token flow only resolves
+// a static BLOB_READ_WRITE_TOKEN, which OIDC-connected stores don't have —
+// it fails there with "Vercel Blob: Failed to retrieve the client token".
+// issueSignedToken supports OIDC. handleUploadPresigned also requires
+// BLOB_WEBHOOK_PUBLIC_KEY (already set in this project's env vars), even
+// though we don't use onUploadCompleted here.
 export async function POST(request: Request) {
-  const body = (await request.json()) as HandleUploadBody;
+  const body = (await request.json()) as HandleUploadPresignedBody;
 
   try {
-    const jsonResponse = await handleUpload({
+    const jsonResponse = await handleUploadPresigned({
       body,
       request,
-      onBeforeGenerateToken: async (pathname) => {
+      getSignedToken: async (pathname) => {
         const session = await getServerSession(authOptions);
         const isPdf = pathname.startsWith(PDF_PATH_PREFIX);
 
@@ -49,11 +59,15 @@ export async function POST(request: Request) {
           }
         }
 
-        return {
+        const token = await issueSignedToken({
+          pathname,
+          operations: ['put'],
           allowedContentTypes: isPdf ? [PDF_TYPE] : IMAGE_TYPES,
-          addRandomSuffix: true,
           maximumSizeInBytes: MAX_UPLOAD_BYTES,
-        };
+          validUntil: Date.now() + 60_000,
+        });
+
+        return { token, urlOptions: { addRandomSuffix: true } };
       },
     });
 

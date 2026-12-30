@@ -1,4 +1,4 @@
-import { upload } from '@vercel/blob/client';
+import { uploadPresigned } from '@vercel/blob/client';
 
 import { sanitizeFilename } from '@/lib/filename';
 
@@ -32,7 +32,7 @@ export async function uploadFile(file: File): Promise<string> {
   const pathname = `${prefix}/${sanitizeFilename(file.name)}`;
 
   try {
-    const blob = await upload(pathname, file, {
+    const blob = await uploadPresigned(pathname, file, {
       access: 'public',
       handleUploadUrl: '/api/upload',
     });
