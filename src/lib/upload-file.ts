@@ -1,43 +1,43 @@
+import { upload } from '@vercel/blob/client';
+
+import { sanitizeFilename } from '@/lib/filename';
+
 // Shared by every upload-UI component (PhotoUploader, DocumentUploader,
-// MultiFileUploader, PortfolioPhotoUploader, LogoUploader) so they can't
-// drift out of sync on the two things that made this fragile before:
-//
-// 1. Nothing rejected an oversized file client-side, so it was sent to the
-//    server regardless. A file large enough pushes the whole request over
-//    the hosting platform's own request-size ceiling, which rejects it
-//    before our /api/upload route ever runs — so the server's matching
-//    "File is too large" check (api/upload/route.ts) never gets a chance to
-//    produce its own clean error for that case.
-// 2. The platform's rejection response is a plain-text/HTML error page, not
-//    JSON. Every call site blindly called res.json() on it, which throws a
-//    cryptic "Unexpected token '<', "<!DOCTYPE "... is not valid JSON" (or
-//    similar) instead of a message anyone could act on.
-export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // keep in sync with api/upload/route.ts
+// MultiFileUploader, PortfolioPhotoUploader, LogoUploader). Uploads go
+// straight from the browser to Vercel Blob storage (api/upload/route.ts only
+// issues a short-lived, scoped token — it never receives the file itself),
+// which is what lets a file be considerably larger than the ~4.5MB a Vercel
+// Function's own request body can hold: a file that size, sent through a
+// function instead, gets rejected by the *platform* before our own code (or
+// its matching "File is too large" check) ever runs, with a plain-text error
+// page in place of JSON — which is what used to make an oversized upload
+// fail with a cryptic "Unexpected token... is not valid JSON" instead of a
+// message anyone could act on.
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // keep in sync with api/upload/route.ts
 export const MAX_UPLOAD_MB = MAX_UPLOAD_BYTES / (1024 * 1024);
+
+// Mirrors the old server-side prefix convention (api/upload/route.ts used to
+// pick this same prefix from the file's content-type) — now chosen
+// client-side since the pathname is what tells the token route which kind
+// of upload this is (see PDF_PATH_PREFIX there).
+const PDF_PATH_PREFIX = 'repair-docs';
+const IMAGE_PATH_PREFIX = 'photos';
 
 export async function uploadFile(file: File): Promise<string> {
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new Error(`"${file.name}" is too large (max ${MAX_UPLOAD_MB}MB).`);
   }
 
-  const formData = new FormData();
-  formData.append('file', file);
-  const res = await fetch('/api/upload', { method: 'POST', body: formData });
+  const prefix = file.type === 'application/pdf' ? PDF_PATH_PREFIX : IMAGE_PATH_PREFIX;
+  const pathname = `${prefix}/${sanitizeFilename(file.name)}`;
 
-  let data: { url?: string; error?: string } = {};
   try {
-    data = await res.json();
-  } catch {
-    // Not JSON — almost always the hosting platform's own error page for a
-    // request it rejected before our code ever ran, not something this
-    // route itself produced.
+    const blob = await upload(pathname, file, {
+      access: 'public',
+      handleUploadUrl: '/api/upload',
+    });
+    return blob.url;
+  } catch (error) {
+    throw new Error(error instanceof Error ? error.message : `Could not upload "${file.name}".`);
   }
-
-  if (!res.ok) {
-    throw new Error(data.error || `Could not upload "${file.name}" (error ${res.status}).`);
-  }
-  if (!data.url) {
-    throw new Error(`Could not upload "${file.name}".`);
-  }
-  return data.url;
 }
