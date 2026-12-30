@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { MAX_UPLOAD_MB, uploadFile } from '@/lib/upload-file';
 import { cn } from '@/lib/utils';
 
 export interface PortfolioPhoto {
@@ -37,14 +38,7 @@ export function PortfolioPhotoUploader({ value, onChange, max: MAX_PHOTOS = 12, 
     setUploading(true);
     try {
       const uploaded = await Promise.all(
-        toUpload.map(async (file) => {
-          const formData = new FormData();
-          formData.append('file', file);
-          const res = await fetch('/api/upload', { method: 'POST', body: formData });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Could not upload photo.');
-          return { url: data.url as string, caption: '' };
-        }),
+        toUpload.map(async (file) => ({ url: await uploadFile(file), caption: '' })),
       );
       onChange([...value, ...uploaded]);
     } catch (e) {
@@ -117,7 +111,7 @@ export function PortfolioPhotoUploader({ value, onChange, max: MAX_PHOTOS = 12, 
       </div>
       {error && <p className={cn('mt-2 text-sm', dark ? 'text-red-400' : 'text-red-600')}>{error}</p>}
       <p className={cn('mt-2 text-xs', dark ? 'text-gray-400' : 'text-gray-500')}>
-        {value.length}/{MAX_PHOTOS} photos added, 4MB each.
+        {value.length}/{MAX_PHOTOS} photos added, {MAX_UPLOAD_MB}MB each.
       </p>
     </div>
   );

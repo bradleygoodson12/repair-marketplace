@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { MAX_UPLOAD_MB, uploadFile } from '@/lib/upload-file';
+
 interface LogoUploaderProps {
   value: string | null;
   onChange: (url: string | null) => void;
@@ -17,12 +19,8 @@ export function LogoUploader({ value, onChange }: LogoUploaderProps) {
     setError(null);
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not upload logo.');
-      onChange(data.url as string);
+      const url = await uploadFile(file);
+      onChange(url);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not upload logo.');
     } finally {
@@ -72,7 +70,7 @@ export function LogoUploader({ value, onChange }: LogoUploaderProps) {
         )}
       </div>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      <p className="mt-2 text-xs text-gray-500">Shown on your referral page. Optional, 4MB max.</p>
+      <p className="mt-2 text-xs text-gray-500">Shown on your referral page. Optional, {MAX_UPLOAD_MB}MB max.</p>
     </div>
   );
 }

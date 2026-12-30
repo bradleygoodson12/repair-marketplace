@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { AttachmentThumb } from '@/components/attachment-thumb';
+import { MAX_UPLOAD_MB, uploadFile } from '@/lib/upload-file';
 import { cn } from '@/lib/utils';
 
 interface MultiFileUploaderProps {
@@ -38,16 +39,7 @@ export function MultiFileUploader({ value, onChange, max = 10, preferCamera = fa
 
     setUploading(true);
     try {
-      const uploaded = await Promise.all(
-        toUpload.map(async (file) => {
-          const formData = new FormData();
-          formData.append('file', file);
-          const res = await fetch('/api/upload', { method: 'POST', body: formData });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || `Could not upload ${file.name}.`);
-          return data.url as string;
-        }),
-      );
+      const uploaded = await Promise.all(toUpload.map((file) => uploadFile(file)));
       onChange([...value, ...uploaded]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not upload file.');
@@ -84,7 +76,7 @@ export function MultiFileUploader({ value, onChange, max = 10, preferCamera = fa
       </div>
       {error && <p className={cn('mt-2 text-sm', dark ? 'text-red-400' : 'text-red-600')}>{error}</p>}
       <p className={cn('mt-2 text-xs', dark ? 'text-gray-400' : 'text-gray-500')}>
-        PDFs or photos, up to {max} files, 4MB each.
+        PDFs or photos, up to {max} files, {MAX_UPLOAD_MB}MB each.
       </p>
     </div>
   );

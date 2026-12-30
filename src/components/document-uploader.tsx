@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { MAX_UPLOAD_MB, uploadFile } from '@/lib/upload-file';
+
 interface DocumentUploaderProps {
   onUploaded: (file: { url: string; filename: string }) => void;
 }
@@ -21,13 +23,9 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
     setError(null);
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not upload document.');
+      const url = await uploadFile(file);
       setFilename(file.name);
-      onUploaded({ url: data.url, filename: file.name });
+      onUploaded({ url, filename: file.name });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not upload document.');
     } finally {
@@ -46,7 +44,7 @@ export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
         ) : (
           <>
             <span className="text-sm font-medium text-gray-700">Click to upload a PDF</span>
-            <span className="text-xs text-gray-500">Inspection report or repair addendum, up to 4MB</span>
+            <span className="text-xs text-gray-500">Inspection report or repair addendum, up to {MAX_UPLOAD_MB}MB</span>
           </>
         )}
         <input

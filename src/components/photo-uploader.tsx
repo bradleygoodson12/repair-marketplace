@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { MAX_UPLOAD_MB, uploadFile } from '@/lib/upload-file';
 import { cn } from '@/lib/utils';
 
 interface PhotoUploaderProps {
@@ -31,16 +32,7 @@ export function PhotoUploader({ value, onChange, max: MAX_PHOTOS = 5, dark = fal
 
     setUploading(true);
     try {
-      const uploaded = await Promise.all(
-        toUpload.map(async (file) => {
-          const formData = new FormData();
-          formData.append('file', file);
-          const res = await fetch('/api/upload', { method: 'POST', body: formData });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Could not upload photo.');
-          return data.url as string;
-        }),
-      );
+      const uploaded = await Promise.all(toUpload.map((file) => uploadFile(file)));
       onChange([...value, ...uploaded]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not upload photo.');
@@ -90,7 +82,9 @@ export function PhotoUploader({ value, onChange, max: MAX_PHOTOS = 5, dark = fal
         )}
       </div>
       {error && <p className={cn('mt-2 text-sm', dark ? 'text-red-400' : 'text-red-600')}>{error}</p>}
-      <p className={cn('mt-2 text-xs', dark ? 'text-gray-400' : 'text-gray-500')}>Up to {MAX_PHOTOS} photos, 4MB each.</p>
+      <p className={cn('mt-2 text-xs', dark ? 'text-gray-400' : 'text-gray-500')}>
+        Up to {MAX_PHOTOS} photos, {MAX_UPLOAD_MB}MB each.
+      </p>
     </div>
   );
 }

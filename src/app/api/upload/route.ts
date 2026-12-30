@@ -5,8 +5,7 @@ import { NextResponse } from 'next/server';
 import { authOptions } from '@/lib/auth';
 import { sanitizeFilename } from '@/lib/filename';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
-
-const MAX_BYTES = 4 * 1024 * 1024;
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '@/lib/upload-file';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const PDF_TYPE = 'application/pdf';
 
@@ -42,8 +41,8 @@ export async function POST(request: Request) {
   if (!allowedTypes.includes(file.type)) {
     return NextResponse.json({ error: 'Unsupported file type.' }, { status: 400 });
   }
-  if (file.size > MAX_BYTES) {
-    return NextResponse.json({ error: 'File is too large (max 4MB).' }, { status: 400 });
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return NextResponse.json({ error: `File is too large (max ${MAX_UPLOAD_MB}MB).` }, { status: 400 });
   }
 
   const prefix = isPdf ? 'repair-docs' : 'photos';
