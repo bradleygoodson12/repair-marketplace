@@ -10,6 +10,15 @@
 export const SUBSCRIPTION_PRICE_CENTS = 2000; // $20/month
 export const QUOTE_PRICE_CENTS = 500; // $5/quote, pay only when you send one
 
+// A single inspection-report upload can spin up several separate per-category
+// requests at once (e.g. one line item each for HVAC, plumbing, electrical…).
+// Charging the full per-quote fee on every one of those discourages a pro
+// from bidding on more than one item from the same report, so a pro's first
+// quote into a given upload still costs QUOTE_PRICE_CENTS, but every later
+// quote they send into that SAME upload costs this instead — see
+// lib/quote-batch-pricing.ts for how "same upload" is determined.
+export const FOLLOWUP_QUOTE_PRICE_CENTS = 100; // $1/quote, for the 2nd+ quote into one multi-item upload
+
 // Referral program: a pro earns this once a pro they referred is verified.
 // Applied as a Stripe balance credit (one free month, since it matches
 // SUBSCRIPTION_PRICE_CENTS) for an active subscriber, or as quote credits

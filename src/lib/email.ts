@@ -199,6 +199,64 @@ export async function sendNewLeadsBatchEmail(params: {
   );
 }
 
+// Same trigger as sendNewLeadEmail, but for a contractor who's only been
+// invited (PreferredContractor, status INVITED) -- no account to view the
+// lead with yet, so this links to signup instead of the request itself;
+// once they join and get verified, the dashboard's live category/zip
+// matching picks this request (and anything else still open) up on its own.
+export async function sendInvitedContractorNewLeadEmail(params: {
+  to: string;
+  contractorName: string;
+  requestTitle: string;
+  categoryName: string;
+  city: string;
+  state: string;
+}) {
+  const url = `${origin()}/pro/signup`;
+  await sendEmail(
+    params.to,
+    `New ${params.categoryName} lead in ${params.city}, ${params.state}`,
+    layout(
+      'A job just came in that matches your trade',
+      `<p style="margin:0 0 8px;">Hi ${params.contractorName},</p>
+       <p style="margin:0 0 8px;"><strong>${params.requestTitle}</strong></p>
+       <p style="margin:0 0 8px;">${params.categoryName} &middot; ${params.city}, ${params.state}</p>
+       <p style="margin:0;">Sign up on Repair Bee to view the details and send a quote — it's free to browse, you only pay a small fee when you choose to quote.</p>`,
+      url,
+      'Sign up to view & quote',
+    ),
+  );
+}
+
+// Batched counterpart to sendInvitedContractorNewLeadEmail, for the same
+// multi-request-from-one-upload case sendNewLeadsBatchEmail handles.
+export async function sendInvitedContractorNewLeadsBatchEmail(params: {
+  to: string;
+  contractorName: string;
+  items: { title: string; categoryName: string }[];
+  city: string;
+  state: string;
+}) {
+  const url = `${origin()}/pro/signup`;
+  const itemsHtml = params.items
+    .map((item) => `<li style="margin:0 0 4px;"><strong>${item.title}</strong> &middot; ${item.categoryName}</li>`)
+    .join('');
+  const count = params.items.length;
+  await sendEmail(
+    params.to,
+    `${count} new lead${count === 1 ? '' : 's'} in ${params.city}, ${params.state}`,
+    layout(
+      `${count} new job${count === 1 ? ' matches' : 's match'} your trade`,
+      `<p style="margin:0 0 8px;">Hi ${params.contractorName},</p>
+       <p style="margin:0 0 8px;">From one property in ${params.city}, ${params.state}:</p>
+       <ul style="margin:0 0 8px; padding-left:20px;">${itemsHtml}</ul>
+       <p style="margin:0;">Sign up on Repair Bee to view the details and send quotes — it's free to browse, you only pay a small fee when you choose to quote.</p>`,
+      url,
+      'Sign up to view & quote',
+    ),
+  );
+}
+
 export async function sendRequestsBatchSubmittedEmail(params: {
   to: string;
   items: { title: string }[];

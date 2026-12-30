@@ -6,7 +6,7 @@ import { isOwnBlobUrl } from '@/lib/attachments';
 import { authOptions } from '@/lib/auth';
 import { createAuthToken } from '@/lib/auth-tokens';
 import { sendInspectorReferralClaimEmail, sendRequestsBatchSubmittedEmail } from '@/lib/email';
-import { notifyMatchingProsForRequests } from '@/lib/notifications';
+import { notifyInvitedContractorsForRequests, notifyMatchingProsForRequests } from '@/lib/notifications';
 import { notify } from '@/lib/notify';
 import { prisma } from '@/lib/prisma';
 
@@ -141,6 +141,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   });
 
   after(() => notifyMatchingProsForRequests(created.map((r) => r.id)));
+  after(() => notifyInvitedContractorsForRequests(created.map((r) => r.id)));
 
   const propertyAddress = `${property.addressLine1}, ${property.city}, ${property.state}`;
 

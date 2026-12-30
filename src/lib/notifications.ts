@@ -1,4 +1,9 @@
-import { sendNewLeadEmail, sendNewLeadsBatchEmail } from '@/lib/email';
+import {
+  sendInvitedContractorNewLeadEmail,
+  sendInvitedContractorNewLeadsBatchEmail,
+  sendNewLeadEmail,
+  sendNewLeadsBatchEmail,
+} from '@/lib/email';
 import { notify } from '@/lib/notify';
 import { prisma } from '@/lib/prisma';
 import { zipDistanceMiles } from '@/lib/zip';
@@ -121,6 +126,93 @@ export async function notifyMatchingProsForRequests(requestIds: string[]) {
         title: `${items.length} new lead${items.length === 1 ? '' : 's'} in ${city}, ${state}`,
         body: items.map((i) => i.title).join(', '),
         url: '/dashboard/pro',
+      }),
+    ),
+  );
+}
+
+/**
+ * Emails every contractor who's been invited (PreferredContractor, status
+ * INVITED -- recommended by an agent/homeowner/inspector but hasn't signed
+ * up yet) and whose category matches a newly created request. There's no
+ * service-zip/radius on an invited-but-unjoined contractor to filter by, so
+ * matching here is by category alone. The email links to signup rather than
+ * the request itself -- there's no account yet to view or quote it with --
+ * and once they join and get verified, this same request (if still open)
+ * surfaces on their dashboard through the normal live category/zip matching,
+ * no further linking needed. Best-effort, same as notifyMatchingPros: call
+ * from `after()`, not inline.
+ */
+export async function notifyInvitedContractors(requestId: string) {
+  const request = await prisma.serviceRequest.findUnique({
+    where: { id: requestId },
+    include: { category: true, property: true },
+  });
+  if (!request) return;
+
+  const invited = await prisma.preferredContractor.findMany({
+    where: { status: 'INVITED', categoryId: request.categoryId },
+  });
+
+  await Promise.all(
+    invited.map((contractor) =>
+      sendInvitedContractorNewLeadEmail({
+        to: contractor.contractorEmail,
+        contractorName: contractor.contractorName,
+        requestTitle: request.title,
+        categoryName: request.category.name,
+        city: request.property.city,
+        state: request.property.state,
+      }),
+    ),
+  );
+}
+
+/**
+ * Batched counterpart to notifyInvitedContractors, for the same
+ * one-upload/several-requests case notifyMatchingProsForRequests handles.
+ */
+export async function notifyInvitedContractorsForRequests(requestIds: string[]) {
+  if (requestIds.length === 0) return;
+
+  const requests = await prisma.serviceRequest.findMany({
+    where: { id: { in: requestIds } },
+    include: { category: true, property: true },
+  });
+  if (requests.length === 0) return;
+
+  const matchedByContractorId = new Map<
+    string,
+    { contractor: { contractorEmail: string; contractorName: string }; items: { title: string; categoryName: string }[] }
+  >();
+
+  for (const request of requests) {
+    const invited = await prisma.preferredContractor.findMany({
+      where: { status: 'INVITED', categoryId: request.categoryId },
+    });
+
+    for (const contractor of invited) {
+      const existing = matchedByContractorId.get(contractor.id);
+      const item = { title: request.title, categoryName: request.category.name };
+      if (existing) {
+        existing.items.push(item);
+      } else {
+        matchedByContractorId.set(contractor.id, { contractor, items: [item] });
+      }
+    }
+  }
+
+  const city = requests[0].property.city;
+  const state = requests[0].property.state;
+
+  await Promise.all(
+    [...matchedByContractorId.values()].map(({ contractor, items }) =>
+      sendInvitedContractorNewLeadsBatchEmail({
+        to: contractor.contractorEmail,
+        contractorName: contractor.contractorName,
+        items,
+        city,
+        state,
       }),
     ),
   );

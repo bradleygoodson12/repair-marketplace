@@ -4,7 +4,7 @@ import { NextResponse, after } from 'next/server';
 import { authOptions } from '@/lib/auth';
 import { sendRequestSubmittedEmail } from '@/lib/email';
 import { isInLaunchArea, OUT_OF_LAUNCH_AREA_MESSAGE } from '@/lib/launch-area';
-import { notifyMatchingPros } from '@/lib/notifications';
+import { notifyInvitedContractors, notifyMatchingPros } from '@/lib/notifications';
 import { notify } from '@/lib/notify';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/rate-limit';
@@ -57,6 +57,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   });
 
   after(() => notifyMatchingPros(request.id));
+  after(() => notifyInvitedContractors(request.id));
   if (session.user.email) {
     after(() =>
       sendRequestSubmittedEmail({ to: session.user.email!, requestTitle: request.title, requestId: request.id }),

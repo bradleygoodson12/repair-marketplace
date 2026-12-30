@@ -7,7 +7,7 @@ import { authOptions } from '@/lib/auth';
 import { sendQuoteConfirmationEmail, sendQuoteRevisedEmail, sendQuoteSubmittedEmail } from '@/lib/email';
 import { notify } from '@/lib/notify';
 import { prisma } from '@/lib/prisma';
-import { QUOTE_PRICE_CENTS } from '@/lib/pricing';
+import { getQuoteBasePriceCents } from '@/lib/quote-batch-pricing';
 import { createQuoteFeeCheckoutSession } from '@/lib/quote-fee';
 import { getOrCreateStripeCustomerId } from '@/lib/stripe-customer';
 
@@ -68,6 +68,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   // subscription status — a later subscription change doesn't retroactively
   // alter a quote already sent or already paid for.
   const isActiveSubscriber = proProfile.subscriptionStatus === 'ACTIVE';
+  // A request created from a multi-item upload (an inspection report with
+  // several separate category-specific requests) discounts every quote this
+  // pro sends into that same upload after their first one there — see
+  // lib/quote-batch-pricing.ts.
+  const basePriceCents = await getQuoteBasePriceCents(proProfile.id, request.id);
   // "First quote free" promo: a pro's first otherwise-billable quote is
   // waived. keptFromPromo re-honors that on an edit to the *same* quote
   // (so revising it doesn't suddenly start charging); grantingFreePassNow
@@ -76,13 +81,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const keptFromPromo = !isActiveSubscriber && !!existingQuote?.feeWaivedAsPromo;
   const grantingFreePassNow = !isActiveSubscriber && !keptFromPromo && !proProfile.firstQuoteFreeUsedAt;
   // Referral credits (earned by referring other pros — see
-  // api/admin/pros/[id]/verify/route.ts) are spent QUOTE_PRICE_CENTS at a
+  // api/admin/pros/[id]/verify/route.ts) are spent basePriceCents at a
   // time, lowest priority after the one-time free pass so the free pass
   // isn't wasted on a pro who also happens to have credit.
   const grantingReferralCreditNow =
-    !isActiveSubscriber && !keptFromPromo && !grantingFreePassNow && proProfile.quoteCreditCents >= QUOTE_PRICE_CENTS;
+    !isActiveSubscriber && !keptFromPromo && !grantingFreePassNow && proProfile.quoteCreditCents >= basePriceCents;
   const feeWaivedAsPromo = keptFromPromo || grantingFreePassNow || grantingReferralCreditNow;
-  const quoteFeeRequiredCents = isActiveSubscriber || feeWaivedAsPromo ? null : QUOTE_PRICE_CENTS;
+  const quoteFeeRequiredCents = isActiveSubscriber || feeWaivedAsPromo ? null : basePriceCents;
   const keepsPriorPayment = !!existingQuote?.quoteFeePaidAt && existingQuote.quoteFeeRequiredCents === quoteFeeRequiredCents;
   // Only notify the customer the first time their quote becomes visible —
   // not on every edit of a quote that's already live.
@@ -113,7 +118,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (grantingReferralCreditNow) {
     await prisma.proProfile.update({
       where: { id: proProfile.id },
-      data: { quoteCreditCents: { decrement: QUOTE_PRICE_CENTS } },
+      data: { quoteCreditCents: { decrement: basePriceCents } },
     });
   }
 

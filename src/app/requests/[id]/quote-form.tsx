@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input, Select, Textarea } from '@/components/ui/input';
+import { FOLLOWUP_QUOTE_PRICE_CENTS } from '@/lib/pricing';
 import { parsePriceInput } from '@/lib/utils';
 
 interface QuickQuoteTemplate {
@@ -22,12 +23,14 @@ export function QuoteForm({
   defaultDurationDays,
   templates = [],
   showFreeQuoteBanner = false,
+  showFollowUpDiscountBanner = false,
 }: {
   requestId: string;
   defaultMessage?: string | null;
   defaultDurationDays?: number | null;
   templates?: QuickQuoteTemplate[];
   showFreeQuoteBanner?: boolean;
+  showFollowUpDiscountBanner?: boolean;
 }) {
   const router = useRouter();
   const [priceInput, setPriceInput] = useState('');
@@ -97,6 +100,12 @@ export function QuoteForm({
       {showFreeQuoteBanner && (
         <p className="rounded-md border border-brand-200 bg-brand-50 p-3 text-sm font-medium text-brand-800">
           ✨ Your first quote on Repair Bee is free — no fee for this one.
+        </p>
+      )}
+      {showFollowUpDiscountBanner && (
+        <p className="rounded-md border border-brand-200 bg-brand-50 p-3 text-sm font-medium text-brand-800">
+          This job came from the same uploaded report as another lead you&apos;ve quoted — this one&apos;s just $
+          {(FOLLOWUP_QUOTE_PRICE_CENTS / 100).toFixed(2)} instead of the usual quote fee.
         </p>
       )}
       {templates.length > 0 && (

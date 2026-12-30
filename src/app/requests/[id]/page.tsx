@@ -8,7 +8,8 @@ import { PayQuoteFeeButton } from '@/components/pay-quote-fee-button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { authOptions } from '@/lib/auth';
-import { QUOTE_PRICE_CENTS } from '@/lib/pricing';
+import { FOLLOWUP_QUOTE_PRICE_CENTS, QUOTE_PRICE_CENTS } from '@/lib/pricing';
+import { getQuoteBasePriceCents } from '@/lib/quote-batch-pricing';
 import { formatCents, formatDate } from '@/lib/utils';
 import { prisma } from '@/lib/prisma';
 
@@ -74,6 +75,21 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   // was free because the pro was an active subscriber at submission time).
   const myQuoteIsLive = !!myQuote && (!myQuote.quoteFeeRequiredCents || !!myQuote.quoteFeePaidAt);
   const visibleQuotes = request.quotes.filter((q) => !q.quoteFeeRequiredCents || q.quoteFeePaidAt);
+
+  // Shown on the quote form before the pro has submitted anything, so they
+  // know up front whether this is a discounted 2nd+ quote into a multi-item
+  // upload — see lib/quote-batch-pricing.ts. Only worth computing when
+  // they're actually about to see the form.
+  const canSubmitQuote =
+    !!proProfile &&
+    !myQuote &&
+    !request.booking &&
+    proProfile.verified &&
+    (request.status === 'OPEN' || request.status === 'QUOTED');
+  const quoteBasePriceCents =
+    canSubmitQuote && proProfile.subscriptionStatus !== 'ACTIVE'
+      ? await getQuoteBasePriceCents(proProfile.id, request.id)
+      : null;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
@@ -372,26 +388,27 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
         </div>
       )}
 
-      {proProfile &&
-        !myQuote &&
-        !request.booking &&
-        proProfile.verified &&
-        (request.status === 'OPEN' || request.status === 'QUOTED') && (
-          <Card className="mb-6">
-            <CardContent>
-              <h2 className="mb-3 font-bold text-gray-900">Submit a quote</h2>
-              <QuoteForm
-                requestId={request.id}
-                defaultMessage={proProfile.defaultQuoteMessage}
-                defaultDurationDays={proProfile.defaultDurationDays}
-                templates={proProfile.quickQuoteTemplates}
-                showFreeQuoteBanner={
-                  proProfile.subscriptionStatus !== 'ACTIVE' && !proProfile.firstQuoteFreeUsedAt
-                }
-              />
-            </CardContent>
-          </Card>
-        )}
+      {canSubmitQuote && proProfile && (
+        <Card className="mb-6">
+          <CardContent>
+            <h2 className="mb-3 font-bold text-gray-900">Submit a quote</h2>
+            <QuoteForm
+              requestId={request.id}
+              defaultMessage={proProfile.defaultQuoteMessage}
+              defaultDurationDays={proProfile.defaultDurationDays}
+              templates={proProfile.quickQuoteTemplates}
+              showFreeQuoteBanner={
+                proProfile.subscriptionStatus !== 'ACTIVE' && !proProfile.firstQuoteFreeUsedAt
+              }
+              showFollowUpDiscountBanner={
+                proProfile.subscriptionStatus !== 'ACTIVE' &&
+                !!proProfile.firstQuoteFreeUsedAt &&
+                quoteBasePriceCents === FOLLOWUP_QUOTE_PRICE_CENTS
+              }
+            />
+          </CardContent>
+        </Card>
+      )}
 
       {proProfile && !myQuote && !request.booking && request.status === 'EXPIRED' && (
         <Card className="mb-6">
@@ -419,12 +436,13 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             <div>
               <h2 className="mb-1 font-bold text-gray-900">Complete payment to send your quote</h2>
               <p className="text-sm text-gray-600">
-                Your quote is saved but not yet visible to the customer — pay the ${QUOTE_PRICE_CENTS / 100} quote
-                fee to send it. Subscribe instead for unlimited quotes with no per-quote fee.
+                Your quote is saved but not yet visible to the customer — pay the{' '}
+                {formatCents(myQuote.quoteFeeRequiredCents)} quote fee to send it. Subscribe instead for unlimited
+                quotes with no per-quote fee.
               </p>
             </div>
             <div className="flex flex-shrink-0 items-center gap-2">
-              <PayQuoteFeeButton quoteId={myQuote.id} priceDollars={QUOTE_PRICE_CENTS / 100} />
+              <PayQuoteFeeButton quoteId={myQuote.id} priceDollars={myQuote.quoteFeeRequiredCents / 100} />
               <Link href="/dashboard/pro" className="text-sm font-medium text-brand-600 hover:underline">
                 Subscribe instead
               </Link>

@@ -8,7 +8,7 @@ import { createAuthToken } from '@/lib/auth-tokens';
 import { sendGuestRequestClaimEmail, sendRequestSubmittedEmail } from '@/lib/email';
 import { findOrCreateCustomerAccount } from '@/lib/find-or-create-customer';
 import { isInLaunchArea, OUT_OF_LAUNCH_AREA_MESSAGE } from '@/lib/launch-area';
-import { notifyMatchingPros } from '@/lib/notifications';
+import { notifyInvitedContractors, notifyMatchingPros } from '@/lib/notifications';
 import { notify } from '@/lib/notify';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
@@ -156,6 +156,7 @@ export async function POST(req: Request) {
   });
 
   after(() => notifyMatchingPros(request.id));
+  after(() => notifyInvitedContractors(request.id));
 
   // A signed-in customer gets the normal "your request is live" email and
   // can go straight to the request page. A guest — whether this created a
