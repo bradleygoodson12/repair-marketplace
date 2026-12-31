@@ -9,11 +9,9 @@ import { prisma } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { runRepairDocumentExtraction } from '@/lib/repair-document-extraction';
 
-// Same reasoning as api/repair-documents/route.ts: this bounds the whole
-// background analysis run (not just the initial response), long enough
-// that a multi-page report (up to the 20MB this app now accepts) doesn't
-// get hard-killed mid-run.
-export const maxDuration = 600;
+// Same reasoning and ceiling as api/repair-documents/route.ts — 300s is
+// this project's actual limit (Vercel's Hobby-plan cap), not a choice.
+export const maxDuration = 300;
 
 const blobUrl = z.string().url().refine(isOwnBlobUrl, 'Must be an uploaded file.');
 

@@ -15,14 +15,14 @@ import { runRepairDocumentExtraction } from '@/lib/repair-document-extraction';
 // review page polls for READY/FAILED instead.
 //
 // This bounds that whole background run, not just the initial response —
-// a long/multi-page report (especially with several embedded photos, now
-// reachable up to 20MB) can take several minutes, and a hard platform
-// timeout kills the invocation outright (not a catchable JS error), leaving
-// the document stuck in PROCESSING forever with no FAILED update. 600s
-// gives real headroom for the largest documents this app now accepts,
-// still comfortably under Fluid compute's 800s no-special-config ceiling.
+// a long/multi-page report (now reachable up to 20MB) can take a few
+// minutes, and a hard platform timeout kills the invocation outright (not
+// a catchable JS error), leaving the document stuck in PROCESSING forever
+// with no FAILED update. 300 is this project's actual ceiling: Vercel caps
+// maxDuration at 300s on the Hobby plan regardless of Fluid compute (a
+// higher value here fails the build outright, "invalid_max_duration").
 // Keep STALE_PROCESSING_MS (repair-document-extraction.ts) above this.
-export const maxDuration = 600;
+export const maxDuration = 300;
 
 const blobUrl = z.string().url().refine(isOwnBlobUrl, 'Must be an uploaded file.');
 

@@ -12,7 +12,7 @@ const STALE_PROCESSING_MESSAGE = 'This took too long to analyze. Please try uplo
 // this only ever fires for a document the platform already killed mid-run
 // (a hard runtime timeout is not a catchable JS error, so the try/catch
 // below that normally marks a failure never gets to run).
-export const STALE_PROCESSING_MS = 15 * 60 * 1000;
+export const STALE_PROCESSING_MS = 10 * 60 * 1000;
 
 // Called by the review pages (customer and inspector) whenever they find a
 // document still PROCESSING — self-heals a document orphaned by a platform
