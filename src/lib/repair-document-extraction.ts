@@ -13,7 +13,7 @@ const STALE_PROCESSING_MESSAGE = 'This took too long to analyze. Please try uplo
 // this only ever fires for a document the platform already killed mid-run
 // (a hard runtime timeout is not a catchable JS error, so the try/catch
 // below that normally marks a failure never gets to run).
-export const STALE_PROCESSING_MS = 10 * 60 * 1000;
+export const STALE_PROCESSING_MS = 15 * 60 * 1000;
 
 // Called by the review pages (customer and inspector) whenever they find a
 // document still PROCESSING — self-heals a document orphaned by a platform
@@ -48,8 +48,26 @@ export async function runRepairDocumentExtraction(documentId: string, fileUrl: s
   const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));
   const fallbackCategory = categoryBySlug.get('handyman') ?? categories[0];
 
+  const startedAt = Date.now();
+
+  // Independent of the Claude call below (same file, but nothing here reads
+  // its result) -- started immediately so the download overlaps with
+  // Claude's own analysis time instead of adding on top of it once that
+  // call returns. Only matters on success; a failure here is handled where
+  // it's actually used, below.
+  const pdfBytesPromise = fetch(fileUrl).then(async (res) => {
+    if (!res.ok) throw new Error(`Could not re-fetch the PDF (status ${res.status}).`);
+    return res.arrayBuffer();
+  });
+  // A rejection here is only ever handled below, where the result is
+  // actually used -- but when extraction finds no items, that code is
+  // never reached, which would otherwise leave this rejection unhandled.
+  pdfBytesPromise.catch(() => {});
+
   try {
+    const claudeStartedAt = Date.now();
     const extracted = await extractRepairItemsFromPdf(fileUrl, categories);
+    const claudeMs = Date.now() - claudeStartedAt;
 
     if (extracted.items.length === 0) {
       throw new Error(NO_ITEMS_FOUND_MESSAGE);
@@ -64,57 +82,59 @@ export async function runRepairDocumentExtraction(documentId: string, fileUrl: s
     // its current, fully-functional behavior of an empty photoUrls the
     // customer can fill in themselves.
     const photoUrlsByItemIndex = new Map<number, string[]>();
+    const photosStartedAt = Date.now();
     try {
       const itemsByPage = new Map<number, number[]>();
       extracted.items.forEach((item, index) => {
         itemsByPage.set(item.pageNumber, [...(itemsByPage.get(item.pageNumber) ?? []), index]);
       });
 
-      const pdfResponse = await fetch(fileUrl);
-      if (!pdfResponse.ok) throw new Error(`Could not re-fetch the PDF (status ${pdfResponse.status}).`);
-      const pdfBytes = await pdfResponse.arrayBuffer();
-
+      const pdfBytes = await pdfBytesPromise;
       const photosByPage = await extractPagePhotos(pdfBytes, [...itemsByPage.keys()]);
 
-      for (const [pageNumber, itemIndexes] of itemsByPage) {
-        const pagePhotos = photosByPage.get(pageNumber);
-        if (!pagePhotos || pagePhotos.length === 0) continue;
+      await Promise.all(
+        [...itemsByPage].map(async ([pageNumber, itemIndexes]) => {
+          const pagePhotos = photosByPage.get(pageNumber);
+          if (!pagePhotos || pagePhotos.length === 0) return;
 
-        if (itemIndexes.length === 1) {
-          // Only one finding on this page -- every photo found on it is
-          // fairly attributed to it, whether there's one or several.
-          const urls = await Promise.all(
-            pagePhotos.map((photo) => uploadExtractedPhoto(documentId, pageNumber, photo.indexOnPage, photo.data)),
+          if (itemIndexes.length === 1) {
+            // Only one finding on this page -- every photo found on it is
+            // fairly attributed to it, whether there's one or several.
+            const urls = await Promise.all(
+              pagePhotos.map((photo) => uploadExtractedPhoto(documentId, pageNumber, photo.indexOnPage, photo.data)),
+            );
+            photoUrlsByItemIndex.set(itemIndexes[0], urls);
+            return;
+          }
+
+          // Multiple findings share this page -- only attach a photo to a
+          // finding Claude could confidently point at one by position; an
+          // item left unmatched here just keeps today's empty-photoUrls
+          // behavior rather than risking the wrong photo on the wrong
+          // finding.
+          await Promise.all(
+            itemIndexes.map(async (itemIndex) => {
+              const wantedIndex = extracted.items[itemIndex].imageIndexOnPage;
+              if (wantedIndex === null || wantedIndex === undefined) return;
+              const photo = pagePhotos.find((p) => p.indexOnPage === wantedIndex);
+              if (!photo) return;
+              const url = await uploadExtractedPhoto(documentId, pageNumber, photo.indexOnPage, photo.data);
+              photoUrlsByItemIndex.set(itemIndex, [url]);
+            }),
           );
-          photoUrlsByItemIndex.set(itemIndexes[0], urls);
-          continue;
-        }
-
-        // Multiple findings share this page -- only attach a photo to a
-        // finding Claude could confidently point at one by position; an
-        // item left unmatched here just keeps today's empty-photoUrls
-        // behavior rather than risking the wrong photo on the wrong
-        // finding.
-        for (const itemIndex of itemIndexes) {
-          const wantedIndex = extracted.items[itemIndex].imageIndexOnPage;
-          if (wantedIndex === null || wantedIndex === undefined) continue;
-          const photo = pagePhotos.find((p) => p.indexOnPage === wantedIndex);
-          if (!photo) continue;
-          const url = await uploadExtractedPhoto(documentId, pageNumber, photo.indexOnPage, photo.data);
-          photoUrlsByItemIndex.set(itemIndex, [url]);
-        }
-      }
+        }),
+      );
     } catch (error) {
       await reportAdminError('repair-documents:extract-photos', error, { documentId });
     }
 
     // Plain stdout log (not an admin alert -- this is the expected/healthy
-    // path, not an error) so results are inspectable in Vercel's runtime
-    // logs without a DB query: how many items this document produced, how
-    // many pages had a qualifying photo, and how many items actually got
-    // one auto-attached.
+    // path, not an error) so results — and, importantly, the actual time
+    // each stage took — are inspectable in Vercel's runtime logs without a
+    // DB query. There's no telemetry yet on how these durations scale with
+    // document size/page count, so this is what that data comes from.
     console.log(
-      `[repair-documents] doc=${documentId} items=${extracted.items.length} itemsWithPhoto=${photoUrlsByItemIndex.size} pagesReferenced=${new Set(extracted.items.map((i) => i.pageNumber)).size}`,
+      `[repair-documents] doc=${documentId} items=${extracted.items.length} itemsWithPhoto=${photoUrlsByItemIndex.size} pagesReferenced=${new Set(extracted.items.map((i) => i.pageNumber)).size} claudeMs=${claudeMs} photosMs=${Date.now() - photosStartedAt} totalMs=${Date.now() - startedAt}`,
     );
 
     await prisma.$transaction([

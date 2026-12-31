@@ -11,8 +11,9 @@ import { runRepairDocumentExtraction } from '@/lib/repair-document-extraction';
 
 // Same reasoning as api/repair-documents/route.ts: this bounds the whole
 // background analysis run (not just the initial response), long enough
-// that a multi-page report doesn't get hard-killed mid-run.
-export const maxDuration = 300;
+// that a multi-page report (up to the 20MB this app now accepts) doesn't
+// get hard-killed mid-run.
+export const maxDuration = 600;
 
 const blobUrl = z.string().url().refine(isOwnBlobUrl, 'Must be an uploaded file.');
 
