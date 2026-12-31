@@ -13,7 +13,15 @@ import { runRepairDocumentExtraction } from '@/lib/repair-document-extraction';
 // for up to a minute, the route returns as soon as the document row exists
 // and runs the actual analysis in the background via `after()` — the
 // review page polls for READY/FAILED instead.
-export const maxDuration = 60;
+//
+// This bounds that whole background run, not just the initial response —
+// a long/multi-page report (especially with several embedded photos) can
+// take a few minutes, and a hard platform timeout kills the invocation
+// outright (not a catchable JS error), leaving the document stuck in
+// PROCESSING forever with no FAILED update. 300s matches this project's
+// own Fluid-compute function timeout, which is comfortably below what
+// Fluid supports (confirmed via resolveStaleProcessing's own grace period).
+export const maxDuration = 300;
 
 const blobUrl = z.string().url().refine(isOwnBlobUrl, 'Must be an uploaded file.');
 

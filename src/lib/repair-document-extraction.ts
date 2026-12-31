@@ -4,6 +4,36 @@ import { extractPagePhotos, uploadExtractedPhoto } from '@/lib/pdf-photos';
 import { prisma } from '@/lib/prisma';
 
 const NO_ITEMS_FOUND_MESSAGE = "We couldn't find any repair items in that document.";
+const STALE_PROCESSING_MESSAGE = 'This took too long to analyze. Please try uploading again.';
+
+// How long a document can sit in PROCESSING before the review page gives up
+// on it instead of polling forever. Comfortably past both upload routes'
+// own maxDuration (see api/repair-documents/route.ts) so a document that's
+// genuinely still being analyzed is never marked failed out from under it —
+// this only ever fires for a document the platform already killed mid-run
+// (a hard runtime timeout is not a catchable JS error, so the try/catch
+// below that normally marks a failure never gets to run).
+export const STALE_PROCESSING_MS = 10 * 60 * 1000;
+
+// Called by the review pages (customer and inspector) whenever they find a
+// document still PROCESSING — self-heals a document orphaned by a platform
+// timeout into a normal FAILED state the existing UI already knows how to
+// show (with its "try again" link), rather than leaving the uploader
+// staring at an endless spinner.
+export async function resolveStaleProcessing<T extends { id: string; status: string; createdAt: Date; errorMessage: string | null }>(
+  document: T,
+): Promise<{ status: string; errorMessage: string | null }> {
+  if (document.status !== 'PROCESSING' || Date.now() - document.createdAt.getTime() < STALE_PROCESSING_MS) {
+    return { status: document.status, errorMessage: document.errorMessage };
+  }
+
+  await prisma.repairDocument.update({
+    where: { id: document.id },
+    data: { status: 'FAILED', errorMessage: STALE_PROCESSING_MESSAGE },
+  });
+
+  return { status: 'FAILED', errorMessage: STALE_PROCESSING_MESSAGE };
+}
 
 // The actual PDF analysis for a RepairDocument — pulled out of
 // api/repair-documents/route.ts so the inspector-upload path

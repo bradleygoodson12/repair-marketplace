@@ -9,9 +9,10 @@ import { prisma } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { runRepairDocumentExtraction } from '@/lib/repair-document-extraction';
 
-// Same reasoning as api/repair-documents/route.ts: analysis runs in the
-// background, this just has to survive long enough to kick it off.
-export const maxDuration = 60;
+// Same reasoning as api/repair-documents/route.ts: this bounds the whole
+// background analysis run (not just the initial response), long enough
+// that a multi-page report doesn't get hard-killed mid-run.
+export const maxDuration = 300;
 
 const blobUrl = z.string().url().refine(isOwnBlobUrl, 'Must be an uploaded file.');
 

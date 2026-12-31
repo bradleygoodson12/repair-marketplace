@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { resolveStaleProcessing } from '@/lib/repair-document-extraction';
 
 import { ProcessingPoller } from './processing-poller';
 import { ReviewForm } from './review-form';
@@ -21,13 +22,15 @@ export default async function ReviewRepairDocumentPage({ params }: { params: Pro
   });
   if (!document || document.customerId !== session.user.id) notFound();
 
-  if (document.status === 'FAILED') {
+  const { status, errorMessage } = await resolveStaleProcessing(document);
+
+  if (status === 'FAILED') {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12">
         <Card>
           <CardContent className="flex flex-col items-start gap-3">
             <h1 className="text-xl font-bold text-gray-900">Analysis failed</h1>
-            <p className="text-gray-600">{document.errorMessage ?? 'Something went wrong reading that document.'}</p>
+            <p className="text-gray-600">{errorMessage ?? 'Something went wrong reading that document.'}</p>
             <Link href="/request/upload">
               <Button variant="outline">Try again</Button>
             </Link>
@@ -37,7 +40,7 @@ export default async function ReviewRepairDocumentPage({ params }: { params: Pro
     );
   }
 
-  if (document.status === 'PROCESSING') {
+  if (status === 'PROCESSING') {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12">
         <ProcessingPoller />
