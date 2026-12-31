@@ -1,6 +1,5 @@
 import { reportAdminError } from '@/lib/admin-alerts';
 import { extractRepairItemsFromPdf } from '@/lib/anthropic';
-import { extractPagePhotos, uploadExtractedPhoto } from '@/lib/pdf-photos';
 import { prisma } from '@/lib/prisma';
 
 const NO_ITEMS_FOUND_MESSAGE = "We couldn't find any repair items in that document.";
@@ -50,91 +49,30 @@ export async function runRepairDocumentExtraction(documentId: string, fileUrl: s
 
   const startedAt = Date.now();
 
-  // Independent of the Claude call below (same file, but nothing here reads
-  // its result) -- started immediately so the download overlaps with
-  // Claude's own analysis time instead of adding on top of it once that
-  // call returns. Only matters on success; a failure here is handled where
-  // it's actually used, below.
-  const pdfBytesPromise = fetch(fileUrl).then(async (res) => {
-    if (!res.ok) throw new Error(`Could not re-fetch the PDF (status ${res.status}).`);
-    return res.arrayBuffer();
-  });
-  // A rejection here is only ever handled below, where the result is
-  // actually used -- but when extraction finds no items, that code is
-  // never reached, which would otherwise leave this rejection unhandled.
-  pdfBytesPromise.catch(() => {});
-
   try {
-    const claudeStartedAt = Date.now();
     const extracted = await extractRepairItemsFromPdf(fileUrl, categories);
-    const claudeMs = Date.now() - claudeStartedAt;
+    const claudeMs = Date.now() - startedAt;
 
     if (extracted.items.length === 0) {
       throw new Error(NO_ITEMS_FOUND_MESSAGE);
     }
 
-    // Best-effort: pull the actual photo(s) off each referenced page and
-    // pre-attach them, so the customer doesn't have to re-photograph or
-    // re-upload something that's already sitting right there in the report
-    // they just uploaded. Never lets a problem here (a malformed PDF, a
-    // blob fetch hiccup, an unpdf error) block the item extraction that
-    // already works today -- on any failure every item just falls back to
-    // its current, fully-functional behavior of an empty photoUrls the
-    // customer can fill in themselves.
-    const photoUrlsByItemIndex = new Map<number, string[]>();
-    const photosStartedAt = Date.now();
-    try {
-      const itemsByPage = new Map<number, number[]>();
-      extracted.items.forEach((item, index) => {
-        itemsByPage.set(item.pageNumber, [...(itemsByPage.get(item.pageNumber) ?? []), index]);
-      });
-
-      const pdfBytes = await pdfBytesPromise;
-      const photosByPage = await extractPagePhotos(pdfBytes, [...itemsByPage.keys()]);
-
-      await Promise.all(
-        [...itemsByPage].map(async ([pageNumber, itemIndexes]) => {
-          const pagePhotos = photosByPage.get(pageNumber);
-          if (!pagePhotos || pagePhotos.length === 0) return;
-
-          if (itemIndexes.length === 1) {
-            // Only one finding on this page -- every photo found on it is
-            // fairly attributed to it, whether there's one or several.
-            const urls = await Promise.all(
-              pagePhotos.map((photo) => uploadExtractedPhoto(documentId, pageNumber, photo.indexOnPage, photo.data)),
-            );
-            photoUrlsByItemIndex.set(itemIndexes[0], urls);
-            return;
-          }
-
-          // Multiple findings share this page -- only attach a photo to a
-          // finding Claude could confidently point at one by position; an
-          // item left unmatched here just keeps today's empty-photoUrls
-          // behavior rather than risking the wrong photo on the wrong
-          // finding.
-          await Promise.all(
-            itemIndexes.map(async (itemIndex) => {
-              const wantedIndex = extracted.items[itemIndex].imageIndexOnPage;
-              if (wantedIndex === null || wantedIndex === undefined) return;
-              const photo = pagePhotos.find((p) => p.indexOnPage === wantedIndex);
-              if (!photo) return;
-              const url = await uploadExtractedPhoto(documentId, pageNumber, photo.indexOnPage, photo.data);
-              photoUrlsByItemIndex.set(itemIndex, [url]);
-            }),
-          );
-        }),
-      );
-    } catch (error) {
-      await reportAdminError('repair-documents:extract-photos', error, { documentId });
-    }
+    // Text only — no per-item photo auto-attachment. That was tried and
+    // dropped: there's no reliable way for Claude to tell which embedded
+    // image on a page belongs to which finding, so a photo was often either
+    // missing or attached to the wrong item. The full report is already
+    // attached to every request this item becomes (see
+    // api/repair-documents/[id]/submit/route.ts), alongside a "Referenced
+    // on page N" pointer (requests/[id]/page.tsx) built from pageNumber
+    // below — the pro opens the report themselves to see any photo, which
+    // is both more reliable and asks much less of this analysis pass.
 
     // Plain stdout log (not an admin alert -- this is the expected/healthy
-    // path, not an error) so results — and, importantly, the actual time
-    // each stage took — are inspectable in Vercel's runtime logs without a
-    // DB query. There's no telemetry yet on how these durations scale with
-    // document size/page count, so this is what that data comes from.
+    // path, not an error) so results — and, importantly, how long the
+    // analysis actually took — are inspectable in Vercel's runtime logs
+    // without a DB query.
     console.log(
-      `[repair-documents] doc=${documentId} items=${extracted.items.length} itemsWithPhoto=${photoUrlsByItemIndex.size} pagesReferenced=${new Set(extracted.items.map((i) => i.pageNumber)).size} claudeMs=${claudeMs} photosMs=${Date.now() - photosStartedAt} totalMs=${Date.now() - startedAt}`,
+      `[repair-documents] doc=${documentId} items=${extracted.items.length} pagesReferenced=${new Set(extracted.items.map((i) => i.pageNumber)).size} claudeMs=${claudeMs}`,
     );
 
     await prisma.$transaction([
@@ -149,7 +87,7 @@ export async function runRepairDocumentExtraction(documentId: string, fileUrl: s
         },
       }),
       prisma.repairLineItem.createMany({
-        data: extracted.items.map((item, index) => {
+        data: extracted.items.map((item) => {
           const matched = categoryBySlug.get(item.categorySlug) ?? fallbackCategory;
           return {
             repairDocumentId: documentId,
@@ -159,7 +97,6 @@ export async function runRepairDocumentExtraction(documentId: string, fileUrl: s
             suggestedCategoryId: matched?.id ?? null,
             categoryId: matched?.id ?? null,
             pageNumber: item.pageNumber,
-            photoUrls: photoUrlsByItemIndex.get(index) ?? [],
           };
         }),
       }),

@@ -13,13 +13,14 @@ const extractedRepairItemSchema = z.object({
   categorySlug: z.string(),
   // Claude's tool-use occasionally returns a numeric field as a numeric
   // string even when the schema says integer — coerce rather than reject.
+  // The full report is already attached to every request this item becomes
+  // (see api/repair-documents/[id]/submit/route.ts), and this is shown
+  // alongside it as "Referenced on page N of the attached report" (see
+  // requests/[id]/page.tsx) — the pro opens the report themselves to see
+  // any photo for this item, rather than AI-matched auto-attachment (tried
+  // and dropped: no reliable way to tell which embedded image on a page
+  // belongs to which finding, so it was often missing or wrong).
   pageNumber: z.coerce.number().int(),
-  // 0-indexed, top-to-bottom position among the photos on this item's page
-  // (not among all photos in the whole document) — lets the backend tell
-  // which embedded photo is this item's when a page has more than one, e.g.
-  // two findings sharing a page each with their own photo. Omitted by
-  // Claude when the page has at most one photo, or it can't tell.
-  imageIndexOnPage: z.coerce.number().int().nonnegative().nullish(),
 });
 
 const extractedRepairDocumentSchema = z.object({
@@ -82,12 +83,7 @@ export async function extractRepairItemsFromPdf(
                   },
                   pageNumber: {
                     type: 'integer',
-                    description: '1-indexed page number this item (and any related photo) appears on',
-                  },
-                  imageIndexOnPage: {
-                    type: 'integer',
-                    description:
-                      "0-indexed position, top to bottom, among the PHOTOS on this item's page only (not a count of all photos in the document) — only needed when that page has more than one photo and more than one finding, so the right photo can be matched to this item. Omit if the page has just one photo, or you can't tell which photo is which.",
+                    description: '1-indexed page number this item appears on, so a pro can find it (and any photo) in the attached report',
                   },
                 },
                 required: ['title', 'description', 'categorySlug', 'pageNumber'],
@@ -114,7 +110,7 @@ export async function extractRepairItemsFromPdf(
 For each item, pick the single best-matching category slug from this list (use "handyman" only if nothing else fits):
 ${categoryList}
 
-Also record which page number each item appears on — this is used to automatically attach that page's photo to the request, so accuracy matters here. When a single page covers more than one finding AND has more than one photo, also set imageIndexOnPage (0-indexed, top to bottom on that page) so each finding gets matched to its own photo instead of the wrong one.
+Also record which page number each item appears on — the full report is attached to every request alongside this, and the pro is pointed to that page to see any photo themselves, so accuracy here matters.
 
 If the document clearly states a property address, include it; otherwise omit those fields.`,
           },
