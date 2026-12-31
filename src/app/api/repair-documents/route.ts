@@ -29,8 +29,8 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== 'CUSTOMER') {
-    return NextResponse.json({ error: 'Only customers can upload a repair document.' }, { status: 403 });
+  if (!session?.user) {
+    return NextResponse.json({ error: 'Not authenticated.' }, { status: 401 });
   }
 
   // Each upload triggers a multi-page document analysis call to Anthropic —

@@ -15,9 +15,9 @@ export default async function UploadRepairDocumentPage({
   // identifying themselves (see api/guest-session), which logs them
   // straight into this browser so the rest of the flow (upload, review,
   // submit) runs exactly like it does for anyone already signed in. A
-  // logged-in non-customer (pro/inspector/admin) still sees the form too,
-  // same as /request/new — api/repair-documents is what turns them away if
-  // they actually try to submit.
+  // logged-in non-customer (pro/inspector/admin) can use this too, same as
+  // /request/new — api/repair-documents only requires a session, not a
+  // particular role.
   const session = await getServerSession(authOptions);
 
   // Dropped silently rather than erroring — a stale or mistyped ref should
