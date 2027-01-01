@@ -690,6 +690,16 @@ model RepairDocument {
   // submit time, since one document can become several requests.
   referredByInspectorId String?
   createdAt        DateTime       @default(now())
+  // When status flipped to SUBMITTED (see api/repair-documents/[id]/submit
+  // and its inspector counterpart) — distinct from createdAt (upload time),
+  // since a document can sit in review for a while before being sent. Basis
+  // for the 24h-after-submission admin engagement check-in (see
+  // lib/document-engagement-report.ts).
+  submittedAt            DateTime?
+  // Set once that check-in email has gone out for this document, so the
+  // once-daily cron that looks for documents past the 24h mark never sends
+  // it twice.
+  engagementReportSentAt DateTime?
 
   customer  User             @relation(fields: [customerId], references: [id], onDelete: Cascade)
   lineItems RepairLineItem[]

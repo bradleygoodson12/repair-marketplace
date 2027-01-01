@@ -1283,3 +1283,60 @@ export async function sendReferralRewardEmail(params: {
     ),
   );
 }
+
+export interface DocumentEngagementRow {
+  title: string;
+  categoryName: string;
+  status: string;
+  quoteCount: number;
+  quoteAmounts: string[];
+}
+
+export async function sendDocumentEngagementReportEmail(params: {
+  to: string;
+  originalFilename: string;
+  customerName: string;
+  address: string;
+  totalExtracted: number;
+  totalQuotes: number;
+  itemsWithNoQuotes: number;
+  rows: DocumentEngagementRow[];
+}) {
+  const url = `${origin()}/admin/requests`;
+  const tableRows = params.rows
+    .map(
+      (r) => `<tr>
+        <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;">${r.title}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;">${r.categoryName}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;">${r.status}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;">${r.quoteCount}${r.quoteAmounts.length ? ` (${r.quoteAmounts.join(', ')})` : ''}</td>
+      </tr>`,
+    )
+    .join('');
+
+  await sendEmail(
+    params.to,
+    `24h check-in: ${params.rows.length} request(s) from ${params.originalFilename}`,
+    layout(
+      '24-hour activity check-in',
+      `<p style="margin:0 0 14px;">
+         <strong>${params.customerName}</strong> submitted <strong>${params.rows.length}</strong> of ${params.totalExtracted} extracted item(s) from <strong>${params.originalFilename}</strong> (${params.address}) about a day ago.
+         So far: <strong>${params.totalQuotes}</strong> quote${params.totalQuotes === 1 ? '' : 's'} total, and <strong>${params.itemsWithNoQuotes}</strong> item${params.itemsWithNoQuotes === 1 ? '' : 's'} with none yet.
+       </p>
+       <table style="width:100%;border-collapse:collapse;font-size:13px;">
+         <thead>
+           <tr style="text-align:left;color:#71717a;">
+             <th style="padding:6px 10px;border-bottom:2px solid #e4e4e7;">Item</th>
+             <th style="padding:6px 10px;border-bottom:2px solid #e4e4e7;">Trade</th>
+             <th style="padding:6px 10px;border-bottom:2px solid #e4e4e7;">Status</th>
+             <th style="padding:6px 10px;border-bottom:2px solid #e4e4e7;">Quotes</th>
+           </tr>
+         </thead>
+         <tbody>${tableRows}</tbody>
+       </table>`,
+      url,
+      'View all requests',
+      640,
+    ),
+  );
+}
